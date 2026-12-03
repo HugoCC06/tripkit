@@ -1,6 +1,6 @@
 // Tripkit service worker: loads fast, works offline for pages you've opened.
 // Network first (so updates show straight away), falling back to the cache.
-const CACHE = 'tripkit-v4';
+const CACHE = 'tripkit-v5';
 const SHELL = ['./', './index.html', './style.css', './app.js', './favicon.svg', './icon-512.png', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -34,6 +34,7 @@ const ICONS = {
   ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   swap:'<path d="M7 16H3m0 0l3-3m-3 3l3 3M17 8h4m0 0l-3-3m3 3l-3 3M3 8h11M21 16H10"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -46,7 +47,8 @@ const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
-const meKey = id => 'tk_me_' + id;
+const authKey = id => 'tk_auth_' + id;
+const RO = () => S.readonly || !S.token;
 const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
 const pad = n => String(n).padStart(2, '0');
 const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -111,7 +113,7 @@ async function rpc(fn, args) {
 }
 
 // ---------- state ----------
-const S = { id: null, trip: null, tab: 'plan', me: null, open: null, drafts: {}, pending: 0, timer: null, sig: '', ver: null, dirty: false, readonly: false, justCreated: false, live: true, offline: false };
+const S = { id: null, trip: null, tab: 'plan', me: null, token: null, open: null, drafts: {}, pending: 0, timer: null, sig: '', ver: null, dirty: false, readonly: false, justCreated: false, live: true, offline: false };
 function D() {
   const items = (S.trip && S.trip.items) || [];
   const by = k => items.filter(i => i.kind === k).map(i => ({ id: i.id, ...i.data, _c: i.created_at }));
@@ -127,25 +129,33 @@ const av = (m, size) => {
   return `<span class="av" title="${esc(m.name)}" style="background:${esc(m.color || AV_COLORS[0])}${st}">${esc(initial(m.name))}</span>`;
 };
 const nameOf = (id, mm) => id === S.me ? 'You' : (mm[id] ? mm[id].name : 'Someone');
-const strip = o => { const { id, _c, ...rest } = o; return rest; };
+const strip = o => { const { id, _c, pinSet, organiser, ...rest } = o; return rest; };
+const isOwner = X => !!(S.token && X.mm[S.me] && X.mm[S.me].organiser);
 
 // ---------- writes ----------
-function guard() { if (S.readonly) { toast('This is an example trip. Start your own to edit.'); return false; } if (S.offline) { toast('You’re offline. Changes will work once you reconnect.'); return false; } return true; }
+function guard() {
+  if (S.readonly) { toast('This is an example trip. Start your own to edit.'); return false; }
+  if (S.offline) { toast('You’re offline. Changes will work once you reconnect.'); return false; }
+  if (!S.token) { whoModal(); return false; }
+  return true;
+}
+function signOut() { S.token = null; S.me = null; LS.set(authKey(S.id), null); }
+function authFail(e) { if (/not_allowed/.test(e.message)) { signOut(); render(); toast('Enter your PIN to keep editing'); whoModal(); return true; } return false; }
 async function put(kind, id, data) {
   if (!guard()) return;
   const items = S.trip.items; const ex = items.find(i => i.id === id);
   if (ex) { ex.data = data; ex.kind = kind; } else items.push({ id, kind, data, created_at: new Date().toISOString() });
   render(); S.pending++;
-  try { await rpc('upsert_item', { p_trip: S.id, p_id: id, p_kind: kind, p_data: data }); }
-  catch (e) { toast(e.message); }
+  try { await rpc('upsert_item', { p_trip: S.id, p_member: S.me, p_token: S.token, p_id: id, p_kind: kind, p_data: data }); }
+  catch (e) { if (!authFail(e)) toast(e.message); }
   finally { S.pending--; }
   refresh(true);
 }
 async function del(id) {
   if (!guard()) return;
   S.trip.items = S.trip.items.filter(i => i.id !== id); render(); S.pending++;
-  try { await rpc('delete_item', { p_trip: S.id, p_id: id }); }
-  catch (e) { toast(e.message); }
+  try { await rpc('delete_item', { p_trip: S.id, p_member: S.me, p_token: S.token, p_id: id }); }
+  catch (e) { if (!authFail(e)) toast(e.message); }
   finally { S.pending--; }
   refresh(true);
 }
@@ -216,7 +226,7 @@ function route() {
   if (parts[0] === 't' && parts[1]) return openTrip(parts[1], parts[2] || 'plan');
   leaveTrip(); showLanding();
 }
-function leaveTrip() { stopPolling(); S.id = null; S.trip = null; S.sig = ''; S.ver = null; S.open = null; S.drafts = {}; }
+function leaveTrip() { stopPolling(); S.token = null; S.me = null; S.id = null; S.trip = null; S.sig = ''; S.ver = null; S.open = null; S.drafts = {}; }
 window.addEventListener('hashchange', route);
 
 // ---------- landing ----------
@@ -264,7 +274,11 @@ function showCreate() {
     </div>
     <div class="card">
       <h3>Who's going</h3>
-      <label class="field"><span>Your name</span><input class="input" name="me" maxlength="40" placeholder="Hugo" required></label>
+      <div class="row stack">
+        <label class="field" style="flex:2"><span>Your name</span><input class="input" name="me" maxlength="40" placeholder="Hugo" required></label>
+        <label class="field"><span>Your 4-digit PIN</span><input class="input mono" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required autocomplete="new-password"></label>
+      </div>
+      <p class="faint" style="font-size:13px;margin:-4px 0 14px">Your PIN keeps your name yours. You’ll need it on other devices, and you can reset friends’ PINs.</p>
       <div class="field" style="margin-bottom:0"><span>Friends (optional, they can also add themselves)</span>
         <div class="row"><input class="input" id="friend-in" maxlength="40" placeholder="Type a name and press Enter"><button type="button" class="btn btn-ghost" id="friend-add" style="flex:none">Add</button></div>
         <div class="chips" id="friend-chips" style="margin-top:10px"></div>
@@ -285,14 +299,14 @@ function showCreate() {
     const pend = $('#friend-in').value.trim(); if (pend && !C.friends.includes(pend)) C.friends.push(pend);
     const f = Object.fromEntries(new FormData(form));
     if (f.start && f.end && f.end < f.start) { toast('The end date is before the start date'); return; }
+    if (!/^\d{4}$/.test(f.pin)) { toast('Your PIN must be 4 digits'); return; }
     const btn = $('#create-btn'); btn.disabled = true; btn.textContent = 'Creating…';
     try {
       const data = { destination: f.destination.trim(), start: f.start || '', end: f.end || f.start || '', currency: f.currency, theme: C.theme };
-      const id = await rpc('create_trip', { p_title: f.title.trim(), p_data: data });
-      const meId = uid('m');
-      await rpc('upsert_item', { p_trip: id, p_id: meId, p_kind: 'member', p_data: { name: f.me.trim(), color: AV_COLORS[0] } });
-      await Promise.all(C.friends.map((n, i) => rpc('upsert_item', { p_trip: id, p_id: uid('m'), p_kind: 'member', p_data: { name: n, color: AV_COLORS[(i + 1) % AV_COLORS.length] } })));
-      LS.set(meKey(id), meId); S.justCreated = true;
+      const r = await rpc('create_trip', { p_title: f.title.trim(), p_data: data, p_name: f.me.trim(), p_pin: f.pin, p_color: AV_COLORS[0] });
+      const id = r.id;
+      await Promise.all(C.friends.map((n, i) => rpc('upsert_item', { p_trip: id, p_member: r.member, p_token: r.token, p_id: uid('m'), p_kind: 'member', p_data: { name: n, color: AV_COLORS[(i + 1) % AV_COLORS.length] } })));
+      LS.set(authKey(id), { member: r.member, token: r.token }); S.justCreated = true;
       location.hash = '#/t/' + id;
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'Create trip'; }
   };
@@ -317,17 +331,20 @@ async function openTrip(id, tab) {
   if (S.id !== id) return;
   if (!t) { $('#trip').innerHTML = `<div class="notice"><h2>Trip not found</h2><p>Check that the link is complete, or start a new trip.</p><a class="btn btn-accent" href="#/new">Start a trip</a></div>`; return; }
   S.trip = t; S.sig = ''; rememberTrip(t); if (!S.offline) cacheTrip(t);
-  S.me = LS.get(meKey(id), null);
+  const auth = LS.get(authKey(id), null);
+  S.me = auth && auth.member || null; S.token = auth && auth.token || null;
   const { members } = D();
-  if (S.readonly) S.me = (members[0] || {}).id || null;
+  if (S.readonly) { S.me = (members[0] || {}).id || null; S.token = null; }
   render(); startPolling();
-  if (!S.readonly && !S.offline && (!S.me || !members.some(m => m.id === S.me))) whoModal();
+  if (!S.readonly && !S.offline && !S.token) whoModal();
   else if (S.justCreated) { S.justCreated = false; shareModal(true); }
 }
 
 function render() {
   if (!S.trip) return;
-  const t = S.trip, d = tripData(), X = D(), me = X.mm[S.me];
+  const t = S.trip, d = tripData(), X = D();
+  if (S.token && (!X.mm[S.me] || X.mm[S.me].pinSet === false)) signOut();
+  const me = S.token ? X.mm[S.me] : null;
   document.title = `${t.title} · Tripkit`;
   const base = S.readonly ? '#/demo' : '#/t/' + S.id;
   const counts = { plan: X.activities.length, polls: X.polls.length, packing: X.packs.filter(p => p.shared || p.owner === S.me).length, money: X.expenses.filter(e => !e.settle).length, people: X.members.length };
@@ -336,28 +353,29 @@ function render() {
   const showInstall = !isStandalone() && !S.readonly;
   const scrollY = window.scrollY;
   $('#trip').innerHTML = `
-  ${S.readonly ? `<div class="banner"><span>You’re viewing an example trip. It’s read-only.</span><a class="btn btn-accent btn-sm" href="#/new">Start your own trip</a></div>` : ''}
+  ${S.readonly ? `<div class="banner"><span>You’re viewing an example trip. It’s read-only.</span><a class="btn btn-accent btn-sm" href="#/new">Start your own trip</a></div>`
+    : !S.token ? `<div class="banner"><span>You’re viewing this trip. Pick your name and enter your PIN to edit.</span><button class="btn btn-primary btn-sm" data-act="switch">Pick your name</button></div>` : ''}
   <div class="trip" style="--trip:${coverColor(d)}">
     <aside class="side">
       <div class="trip-card">
-        ${S.readonly ? '' : `<button class="icon-btn edit" data-act="edit-trip" title="Edit trip" aria-label="Edit trip">${ic('edit', 'sm')}</button>`}
+        ${RO() ? '' : `<button class="icon-btn edit" data-act="edit-trip" title="Edit trip" aria-label="Edit trip">${ic('edit', 'sm')}</button>`}
         <h1>${esc(t.title)}</h1>
         <div class="meta">
           ${d.destination ? `<div>${ic('pin')}${esc(d.destination)}</div>` : ''}
-          ${d.start ? `<div>${ic('calendar')}${esc(fmtRange(d.start, d.end))}</div>` : (S.readonly ? '' : `<div><button class="link-btn" style="color:inherit" data-act="edit-trip">Add dates</button></div>`)}
+          ${d.start ? `<div>${ic('calendar')}${esc(fmtRange(d.start, d.end))}</div>` : (RO() ? '' : `<div><button class="link-btn" style="color:inherit" data-act="edit-trip">Add dates</button></div>`)}
         </div>
         ${when ? `<span class="when">${esc(when)}</span>` : ''}
         <div class="avs">${X.members.slice(0, 8).map(m => av(m)).join('')}${X.members.length > 8 ? `<span class="av" style="background:rgba(0,0,0,.3)">+${X.members.length - 8}</span>` : ''}</div>
       </div>
       <div class="mobile-bar">
-        ${me ? `<span class="whoami small">${av(me, 22)}<span>${esc(me.name)}</span><button class="link-btn" data-act="switch">Not you?</button></span>` : live}
+        ${me ? `<span class="whoami small">${av(me, 22)}<span>${esc(me.name)}</span><button class="link-btn" data-act="switch">Switch</button></span>` : S.readonly ? live : `<button class="link-btn" data-act="switch">Pick your name</button>`}
         <span style="display:flex;gap:6px">${showInstall ? `<button class="btn btn-ghost btn-sm" data-act="install">${ic('phone', 'sm')}Install</button>` : ''}<button class="btn btn-primary btn-sm" data-act="share">${ic('link', 'sm')}Invite</button></span>
       </div>
       <nav class="side-nav">${TABS.map(([k, label, icon]) => `<a class="nav-item ${S.tab === k ? 'on' : ''}" href="${base}/${k}">${ic(icon)}${label}<span class="cnt">${counts[k] || ''}</span></a>`).join('')}</nav>
       <div class="side-foot">
         <button class="btn btn-primary btn-block" data-act="share">${ic('link', 'sm')}Invite people</button>
         ${showInstall ? `<button class="btn btn-ghost btn-block" data-act="install">${ic('phone', 'sm')}Install on your phone</button>` : ''}
-        ${me ? `<div class="whoami">${av(me, 22)}<span>You’re ${esc(me.name)}</span><button class="link-btn" data-act="switch">Change</button></div>` : ''}
+        ${me ? `<div class="whoami">${av(me, 22)}<span>You’re ${esc(me.name)}</span><button class="link-btn" data-act="switch">Switch</button></div>` : S.readonly ? '' : `<div class="whoami">Viewing only · <button class="link-btn" data-act="switch">Pick your name</button></div>`}
         ${live}
       </div>
     </aside>
@@ -379,21 +397,21 @@ function planPanel(X) {
   const ideas = X.activities.filter(a => !a.day || !days.includes(a.day)).sort(sortT);
   const has = X.activities.length > 0;
   const acts = (has ? `<button class="btn btn-ghost btn-sm" data-act="ics">${ic('download', 'sm')}Calendar</button><button class="btn btn-ghost btn-sm" data-act="copy-plan">${ic('copy', 'sm')}Copy</button>` : '') +
-    (S.readonly ? '' : `<button class="btn btn-primary btn-sm" data-act="add-act" data-day="${esc(days.find(x => x >= isoDay(new Date())) || days[0] || '')}">${ic('plus', 'sm')}Add plan</button>`);
+    (RO() ? '' : `<button class="btn btn-primary btn-sm" data-act="add-act" data-day="${esc(days.find(x => x >= isoDay(new Date())) || days[0] || '')}">${ic('plus', 'sm')}Add plan</button>`);
   const sub = days.length ? `${days.length} day${days.length > 1 ? 's' : ''} · ${X.activities.length} plan${X.activities.length === 1 ? '' : 's'}` : 'Add dates to get a day-by-day plan.';
   const dayPanel = (day, i) => {
     const list = X.activities.filter(a => a.day === day).sort(sortT);
     return `<section class="panel">
       <div class="panel-head"><div class="day-head"><h3>${esc(fmtDay(day, { weekday:'long', day:'numeric', month:'long' }))}</h3><span class="d">Day ${i + 1}</span></div></div>
       ${list.map(a => actRow(a, X)).join('') || `<p class="empty-row">Nothing planned yet.</p>`}
-      ${S.readonly ? '' : `<button class="add-row" data-act="add-act" data-day="${esc(day)}">${ic('plus', 'sm')}Add to ${esc(fmtDay(day, { weekday:'long' }))}</button>`}
+      ${RO() ? '' : `<button class="add-row" data-act="add-act" data-day="${esc(day)}">${ic('plus', 'sm')}Add to ${esc(fmtDay(day, { weekday:'long' }))}</button>`}
     </section>`;
   };
   return head('Plan', sub, acts) + actForm(days) + days.map(dayPanel).join('') + `
     <section class="panel">
       <div class="panel-head"><h3>${days.length ? 'Ideas' : 'Plans and ideas'}</h3><span class="aside">${days.length ? 'Not on a day yet' : ''}</span></div>
       ${ideas.map(a => actRow(a, X)).join('') || `<p class="empty-row">Restaurant tips, things to see, maybes.</p>`}
-      ${S.readonly ? '' : `<button class="add-row" data-act="add-act" data-day="">${ic('plus', 'sm')}Add an idea</button>`}
+      ${RO() ? '' : `<button class="add-row" data-act="add-act" data-day="">${ic('plus', 'sm')}Add an idea</button>`}
     </section>`;
 }
 function actRow(a, X) {
@@ -407,7 +425,7 @@ function actRow(a, X) {
       ${(a.place || link) ? `<div class="s">${a.place ? `<a href="${esc(maps)}" target="_blank" rel="noopener">${ic('pin', 'sm')}${esc(a.place)}</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener nofollow">${ic('ext', 'sm')}${esc(host || 'Link')}</a>` : ''}</div>` : ''}
     </div>
     <span class="faint" style="font-size:12px" title="Added by ${esc(nameOf(a.by, X.mm))}">${av(X.mm[a.by], 20)}</span>
-    ${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(a.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}
+    ${RO() ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(a.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}
   </div>`;
 }
 function actForm(days) {
@@ -440,7 +458,7 @@ function pollsPanel(X) {
       ${n < 8 ? `<button type="button" class="link-btn" data-act="poll-more">Add another option</button>` : ''}</div>
       <div class="acts"><button type="button" class="btn btn-quiet" data-act="close">Cancel</button><button class="btn btn-primary">Create poll</button></div>
     </form>`;
-  const acts = S.readonly ? '' : `<button class="btn btn-primary btn-sm" data-act="open" data-key="poll">${ic('plus', 'sm')}New poll</button>`;
+  const acts = RO() ? '' : `<button class="btn btn-primary btn-sm" data-act="open" data-key="poll">${ic('plus', 'sm')}New poll</button>`;
   const body = polls.length ? polls.map(p => pollCard(p, X)).join('') : `<section class="panel"><p class="empty-row">No polls yet. Ask the group something: dates, where to stay, what to do on Saturday.</p></section>`;
   return head('Polls', polls.length ? `${polls.length} poll${polls.length > 1 ? 's' : ''}` : '', acts) + form + body;
 }
@@ -452,7 +470,7 @@ function pollCard(p, X) {
   const waiting = X.members.filter(m => !votes.some(v => v.member === m.id));
   return `<section class="panel">
     <div class="panel-head" style="align-items:flex-start"><div><div class="poll-q">${esc(p.q)}</div><div class="faint" style="font-size:13px">Asked by ${esc(nameOf(p.by, X.mm))} · ${total} vote${total === 1 ? '' : 's'}</div></div>
-      ${S.readonly ? '' : `<button class="icon-btn" data-act="del-poll" data-id="${esc(p.id)}" aria-label="Delete poll">${ic('x', 'sm')}</button>`}</div>
+      ${RO() ? '' : `<button class="icon-btn" data-act="del-poll" data-id="${esc(p.id)}" aria-label="Delete poll">${ic('x', 'sm')}</button>`}</div>
     ${(p.options || []).map(o => {
       const vs = counts[o.id] || []; const pct = total ? Math.round(vs.length / total * 100) : 0;
       return `<button class="opt ${mine === o.id ? 'mine' : ''}" data-act="vote" data-poll="${esc(p.id)}" data-opt="${esc(o.id)}">
@@ -475,14 +493,14 @@ function packPanel(X) {
       <button class="check ${p.done ? 'on' : ''}" data-act="pack-done" data-id="${esc(p.id)}" aria-label="${p.done ? 'Mark not packed' : 'Mark packed'}">${p.done ? ic('check') : ''}</button>
       <div class="grow"><div class="t">${esc(p.text)}</div></div>
       ${shared ? (who ? `<button class="claim taken" data-act="claim" data-id="${esc(p.id)}">${av(who, 18)}${esc(p.who === S.me ? 'You' : who.name)}</button>` : `<button class="claim" data-act="claim" data-id="${esc(p.id)}">I’ll bring it</button>`) : ''}
-      ${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(p.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}
+      ${RO() ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(p.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}
     </div>`;
   };
   const sugg = (list, have, shared) => {
     const left = list.filter(s => !have.some(h => h.text.toLowerCase() === s.toLowerCase())).slice(0, 6);
     return S.readonly || !left.length ? '' : `<div class="suggest"><p>Suggestions</p><div class="chips">${left.map(s => `<span class="chip" data-act="pack-sugg" data-shared="${shared ? 1 : 0}" data-text="${esc(s)}">${ic('plus', 'sm')}${esc(s)}</span>`).join('')}</div></div>`;
   };
-  const add = shared => S.readonly ? '' : `<form class="inline-add" data-form="pack" data-shared="${shared ? 1 : 0}"><input class="input" name="text" maxlength="80" placeholder="${shared ? 'Add a shared item' : 'Add to your list'}" required data-draft="pack:${shared ? 'g' : 'm'}" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`;
+  const add = shared => RO() ? '' : `<form class="inline-add" data-form="pack" data-shared="${shared ? 1 : 0}"><input class="input" name="text" maxlength="80" placeholder="${shared ? 'Add a shared item' : 'Add to your list'}" required data-draft="pack:${shared ? 'g' : 'm'}" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`;
   const claimed = group.filter(g => g.who).length;
   return head('Packing', 'Shared items get claimed once. Your own list is just for you.') + `<div class="grid2">
     <section class="panel"><div class="panel-head"><h3>Shared</h3><span class="aside">${claimed} of ${group.length} claimed</span></div>
@@ -536,7 +554,7 @@ function moneyPanel(X) {
         <div class="chips">${X.members.map(m => `<span class="chip ${sel.includes(m.id) ? 'on' : ''}" data-act="split-toggle" data-id="${esc(m.id)}">${esc(m.name)}</span>`).join('')}</div></div>
       <div class="acts"><button type="button" class="btn btn-quiet" data-act="close">Cancel</button><button class="btn btn-primary">Add cost</button></div>
     </form>`;
-  const acts = S.readonly ? '' : `<button class="btn btn-primary btn-sm" data-act="open" data-key="exp">${ic('plus', 'sm')}Add cost</button>`;
+  const acts = RO() ? '' : `<button class="btn btn-primary btn-sm" data-act="open" data-key="exp">${ic('plus', 'sm')}Add cost</button>`;
   const who = id => esc(id === S.me ? 'You' : (X.mm[id] || {}).name || 'Someone');
   return head('Costs', `All amounts in ${esc(c)}`, acts) + form + `
   <div class="stats">
@@ -547,7 +565,7 @@ function moneyPanel(X) {
   <div class="grid2">
     <div style="display:grid;gap:16px">
       <section class="panel"><div class="panel-head"><h3>Settle up</h3>${tr.length ? `<button class="btn btn-quiet btn-sm" data-act="copy-settle">${ic('copy', 'sm')}Copy</button>` : ''}</div>
-        ${tr.length ? tr.map(t => `<div class="rowi">${av(X.mm[t.from], 26)}<div class="grow"><div class="t">${who(t.from)} → ${who(t.to)}</div><div class="s">${money(t.amount, c)}</div></div>${S.readonly ? '' : `<button class="btn btn-ghost btn-sm" data-act="settle" data-from="${esc(t.from)}" data-to="${esc(t.to)}" data-amt="${t.amount}">Mark paid</button>`}</div>`).join('')
+        ${tr.length ? tr.map(t => `<div class="rowi">${av(X.mm[t.from], 26)}<div class="grow"><div class="t">${who(t.from)} → ${who(t.to)}</div><div class="s">${money(t.amount, c)}</div></div>${RO() ? '' : `<button class="btn btn-ghost btn-sm" data-act="settle" data-from="${esc(t.from)}" data-to="${esc(t.to)}" data-amt="${t.amount}">Mark paid</button>`}</div>`).join('')
           : `<p class="empty-row">${X.expenses.length ? 'All settled. Nobody owes anything.' : 'Add costs as you go. Tripkit works out the fewest payments to settle up.'}</p>`}
       </section>
       <section class="panel"><div class="panel-head"><h3>Balances</h3></div>
@@ -556,8 +574,8 @@ function moneyPanel(X) {
     </div>
     <section class="panel"><div class="panel-head"><h3>All costs</h3><span class="aside">${exps.length}</span></div>
       ${exps.map(e => e.settle
-        ? `<div class="rowi">${av(X.mm[e.paidBy], 26)}<div class="grow"><div class="t">${who(e.paidBy)} paid ${who((e.split || [])[0]).replace(/^You$/, 'you')}</div><div class="s">Settlement</div></div><span class="amt faint">${money(e.amount, c)}</span>${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(e.id)}" aria-label="Undo">${ic('x', 'sm')}</button>`}</div>`
-        : `<div class="rowi">${av(X.mm[e.paidBy], 26)}<div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${who(e.paidBy)} paid · ${(e.split || []).length === X.members.length ? 'split with everyone' : `split ${(e.split || []).length} ways`}</div></div><span class="amt">${money(e.amount, c)}</span>${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(e.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`
+        ? `<div class="rowi">${av(X.mm[e.paidBy], 26)}<div class="grow"><div class="t">${who(e.paidBy)} paid ${who((e.split || [])[0]).replace(/^You$/, 'you')}</div><div class="s">Settlement</div></div><span class="amt faint">${money(e.amount, c)}</span>${RO() ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(e.id)}" aria-label="Undo">${ic('x', 'sm')}</button>`}</div>`
+        : `<div class="rowi">${av(X.mm[e.paidBy], 26)}<div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${who(e.paidBy)} paid · ${(e.split || []).length === X.members.length ? 'split with everyone' : `split ${(e.split || []).length} ways`}</div></div><span class="amt">${money(e.amount, c)}</span>${RO() ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(e.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`
       ).join('') || `<p class="empty-row">No costs yet.</p>`}
     </section>
   </div>`;
@@ -568,9 +586,10 @@ function peoplePanel(X) {
   const { bal } = balances(X); const c = cur();
   const acts = `<button class="btn btn-primary btn-sm" data-act="share">${ic('link', 'sm')}Invite</button>`;
   return head('People', `${X.members.length} going`, acts) + `<section class="panel">
-    ${X.members.map(m => { const v = bal[m.id] || 0; return `<div class="rowi">${av(m, 32)}<div class="grow"><div class="t">${esc(m.name)}${m.id === S.me ? ' <span class="faint">(you)</span>' : ''}</div><div class="s">${v > 0 ? 'Is owed ' + money(v, c) : v < 0 ? 'Owes ' + money(-v, c) : 'All square'}</div></div>
-      ${S.readonly ? '' : `<button class="icon-btn rm" data-act="rename" data-id="${esc(m.id)}" aria-label="Rename">${ic('edit', 'sm')}</button><button class="icon-btn rm" data-act="del-member" data-id="${esc(m.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`; }).join('')}
-    ${S.readonly ? '' : `<form class="inline-add" data-form="member"><input class="input" name="name" maxlength="40" placeholder="Add someone by name" required data-draft="member" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`}
+    ${X.members.map(m => { const v = bal[m.id] || 0; return `<div class="rowi">${av(m, 32)}<div class="grow"><div class="t">${esc(m.name)}${m.id === S.me ? ' <span class="faint">(you)</span>' : ''}</div><div class="s"><span>${v > 0 ? 'Is owed ' + money(v, c) : v < 0 ? 'Owes ' + money(-v, c) : 'All square'}</span><span class="faint">${m.organiser ? 'Organiser' : m.pinSet ? 'PIN set' : 'Hasn’t joined yet'}</span></div></div>
+      ${!RO() && m.pinSet && (m.id === S.me || (isOwner(X) && !m.organiser)) ? `<button class="btn btn-quiet btn-sm" data-act="reset-pin" data-id="${esc(m.id)}">${m.id === S.me ? 'Change PIN' : 'Reset PIN'}</button>` : ''}
+      ${RO() ? '' : `<button class="icon-btn rm" data-act="rename" data-id="${esc(m.id)}" aria-label="Rename">${ic('edit', 'sm')}</button><button class="icon-btn rm" data-act="del-member" data-id="${esc(m.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`; }).join('')}
+    ${RO() ? '' : `<form class="inline-add" data-form="member"><input class="input" name="name" maxlength="40" placeholder="Add someone by name" required data-draft="member" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`}
   </section>
   <p class="faint" style="font-size:13px">Anyone with the trip link can join and pick their name. No account needed.</p>`;
 }
@@ -586,16 +605,43 @@ function modal(html, onMount) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const ov = $('#modal-root .overlay'); if (ov && !ov.dataset.locked) closeModal(); } });
 function whoModal() {
   const X = D();
-  modal(`<h2>Who are you?</h2><p class="lead">Pick your name for ${esc(S.trip.title)}. This device will remember it.</p>
-    ${X.members.length ? `<div class="who-list">${X.members.map(m => `<button class="who" data-who="${esc(m.id)}">${av(m, 30)}${esc(m.name)}</button>`).join('')}</div>` : '<div style="height:16px"></div>'}
-    <form id="who-new" class="row" autocomplete="off"><input class="input" name="name" maxlength="40" placeholder="${X.members.length ? 'Not listed? Your name' : 'Your name'}" required><button class="btn btn-primary" style="flex:none">Join</button></form>`,
-  (m, ov) => {
-    if (!S.me || !X.members.some(x => x.id === S.me)) ov.dataset.locked = '1';
-    m.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; S.me = b.dataset.who; LS.set(meKey(S.id), S.me); closeModal(); render(); });
-    $('#who-new', m).onsubmit = async e => {
-      e.preventDefault(); const name = e.target.name.value.trim(); if (!name) return;
-      const id = uid('m'); S.me = id; LS.set(meKey(S.id), id); closeModal();
-      await put('member', id, { name, color: AV_COLORS[X.members.length % AV_COLORS.length] });
+  const list = X.members.map(m => `<button class="who" data-who="${esc(m.id)}">${av(m, 30)}<span style="flex:1">${esc(m.name)}${m.organiser ? ' <span class="faint" style="font-weight:400">· organiser</span>' : ''}</span><span class="faint" style="font-size:12px;font-weight:400;display:inline-flex;align-items:center;gap:5px">${m.pinSet ? `${ic('lock', 'sm')}PIN set` : 'Set a PIN'}</span></button>`).join('');
+  modal(`<h2>Who are you?</h2><p class="lead">Pick your name for ${esc(S.trip.title)}. A PIN keeps your name yours.</p>
+    ${X.members.length ? `<div class="who-list">${list}</div>` : ''}
+    <p class="hint" style="margin-top:0">Not on the list? Ask someone on the trip to add you under People.</p>
+    <div class="acts">${S.token ? `<button class="btn btn-quiet" data-signout>Sign out on this device</button>` : ''}<button class="btn btn-ghost" data-close>${S.token ? 'Cancel' : 'Just looking'}</button></div>`,
+  m => {
+    $('[data-close]', m).onclick = closeModal;
+    const so = $('[data-signout]', m); if (so) so.onclick = () => { signOut(); closeModal(); render(); toast('Signed out. You can still view the trip.'); };
+    m.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) pinModal(X.mm[b.dataset.who]); });
+  });
+}
+function pinModal(mem) {
+  if (!mem) return;
+  const isNew = !mem.pinSet;
+  modal(`<h2>${isNew ? `Set a PIN for ${esc(mem.name)}` : `Hi ${esc(mem.name)}`}</h2>
+    <p class="lead">${isNew ? 'Choose 4 digits. You’ll need them to edit from another phone or laptop.' : 'Enter your 4-digit PIN.'}</p>
+    <form id="pin-form" autocomplete="off" style="margin-top:16px">
+      <input class="input mono" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required autocomplete="${isNew ? 'new-password' : 'current-password'}" style="font-size:22px;letter-spacing:.4em;text-align:center;height:52px">
+      ${isNew ? `<input class="input mono" name="pin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Repeat PIN" required autocomplete="new-password" style="font-size:16px;text-align:center;margin-top:8px">` : ''}
+      <p class="hint" id="pin-err" style="color:var(--neg);min-height:20px"></p>
+      ${isNew ? '' : `<p class="hint" style="margin-top:0">Forgot it? The organiser can reset your PIN under People.</p>`}
+      <div class="acts"><button type="button" class="btn btn-quiet" data-back>Back</button><button class="btn btn-primary" id="pin-btn">${isNew ? 'Set PIN' : 'Continue'}</button></div>
+    </form>`,
+  m => {
+    const f = $('#pin-form', m); f.pin.focus();
+    $('[data-back]', m).onclick = whoModal;
+    f.onsubmit = async e => {
+      e.preventDefault(); const err = $('#pin-err', m);
+      if (!/^\d{4}$/.test(f.pin.value)) { err.textContent = 'The PIN must be 4 digits.'; return; }
+      if (isNew && f.pin.value !== f.pin2.value) { err.textContent = 'The two PINs don’t match.'; return; }
+      const btn = $('#pin-btn', m); btn.disabled = true;
+      try {
+        const r = await rpc('claim_member', { p_trip: S.id, p_member: mem.id, p_pin: f.pin.value });
+        if (!r || r.error) { err.textContent = (r && r.error || 'Something went wrong.').replace('1 tries', '1 try'); btn.disabled = false; f.pin.value = ''; f.pin.focus(); return; }
+        S.me = mem.id; S.token = r.token; LS.set(authKey(S.id), { member: mem.id, token: r.token });
+        closeModal(); await refresh(true); render(); toast(r.created ? `PIN set. You’re ${mem.name}.` : `Welcome back, ${mem.name}`);
+      } catch (e2) { err.textContent = e2.message; btn.disabled = false; }
     };
   });
 }
@@ -638,7 +684,7 @@ function editTripModal() {
       if (v.start && v.end && v.end < v.start) { toast('The end date is before the start date'); return; }
       const data = { ...d, destination: v.destination.trim(), start: v.start, end: v.end || v.start, currency: v.currency, theme };
       S.trip.title = v.title.trim() || S.trip.title; S.trip.data = data; closeModal(); render(); S.pending++;
-      try { await rpc('update_trip', { p_id: S.id, p_title: S.trip.title, p_data: data }); toast('Saved'); } catch (err) { toast(err.message); }
+      try { await rpc('update_trip', { p_id: S.id, p_member: S.me, p_token: S.token, p_title: S.trip.title, p_data: data }); toast('Saved'); } catch (err) { if (!authFail(err)) toast(err.message); }
       finally { S.pending--; } refresh(true);
     };
   });
@@ -727,10 +773,18 @@ tripEl.addEventListener('click', e => {
       return put('expense', uid('e'), { title: 'Settle up', amount: amt, paidBy: el.dataset.from, split: [el.dataset.to], settle: true, by: S.me });
     }
     case 'rename': return renameModal(el.dataset.id);
+    case 'reset-pin': {
+      const id = el.dataset.id, self = id === S.me, nm = (X.mm[id] || {}).name;
+      if (!confirm(self ? 'Change your PIN? You’ll pick a new one straight away.' : `Reset ${nm}’s PIN? They’ll set a new one next time they open the trip.`)) return;
+      rpc('reset_pin', { p_trip: S.id, p_member: S.me, p_token: S.token, p_target: id })
+        .then(async () => { if (self) { const mem = X.mm[id]; signOut(); await refresh(true); pinModal({ ...mem, pinSet: false }); } else { toast(`${nm} can now set a new PIN`); refresh(true); } })
+        .catch(e => { if (!authFail(e)) toast(e.message); });
+      return;
+    }
     case 'del-member': {
       const id = el.dataset.id;
       if (X.expenses.some(x => x.paidBy === id || (x.split || []).includes(id))) { toast('They have costs logged. Remove those first.'); return; }
-      if (confirm(`Remove ${(X.mm[id] || {}).name} from the trip?`)) { del(id); if (id === S.me) { S.me = null; LS.set(meKey(S.id), null); } }
+      if (confirm(`Remove ${(X.mm[id] || {}).name} from the trip?`)) { del(id); if (id === S.me) signOut(); }
       return;
     }
   }
