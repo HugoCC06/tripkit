@@ -3,152 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tripkit: one link for the whole group trip</title>
-<meta name="description" content="Plan group trips without the chaos. One link for the plan, polls, packing list and who owes what. Free, no sign-up, no app to download.">
-<meta name="theme-color" content="#FF5A3C">
-<meta property="og:title" content="Tripkit: one link for the whole group trip">
-<meta property="og:description" content="The plan, the polls, the packing list and who owes what. Free. No sign-up. Works in any browser.">
+<title>Tripkit: plan the trip, not the group chat</title>
+<meta name="description" content="One link for your group trip. The plan, polls, packing list and who owes what, in one place. Free, no accounts, works in any browser.">
+<meta name="theme-color" content="#F6F5F2">
+<meta property="og:title" content="Tripkit: plan the trip, not the group chat">
+<meta property="og:description" content="One link for the plan, polls, packing list and who owes what. Free. No accounts. Works in any browser.">
 <meta property="og:image" content="https://hugocc06.github.io/tripkit/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tripkit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav class="nav">
+<header class="nav">
   <div class="wrap">
     <a class="logo" href="#/" aria-label="Tripkit home">
-      <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#FF5A3C"/><path d="M32 13c-8 0-14 6-14 14 0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14z" fill="#fff"/><circle cx="32" cy="27" r="5.5" fill="#FF5A3C"/></svg>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#16181D"/><path d="M32 14c-7.7 0-13.5 5.8-13.5 13.3C18.5 37 32 50 32 50s13.5-13 13.5-22.7C45.5 19.8 39.7 14 32 14z" fill="#FF5A3C"/><circle cx="32" cy="27.5" r="5" fill="#16181D"/></svg>
       Tripkit
     </a>
-    <div id="nav-right"><a class="btn btn-dark btn-sm" href="#/new">Start a trip</a></div>
+    <div class="nav-links" id="nav-right"></div>
   </div>
-</nav>
+</header>
 
 <main id="landing" class="hidden">
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="pill"><b>FREE</b> No sign-up. No app to download.</span>
-        <h1>Plan the trip, <em>not the chaos.</em></h1>
-        <p class="lead">One link for the whole group. The plan, the polls, the packing list and who owes what, all in one place instead of buried 400 messages deep in the group chat.</p>
+        <p class="label">Group trip planner</p>
+        <h1>Plan the trip, not the group chat.</h1>
+        <p class="lead">Tripkit gives your trip one link. The plan, the polls, the packing list and who owes what live there, not 400 messages up in the chat.</p>
         <div class="ctas">
-          <a class="btn btn-primary btn-lg" href="#/new">Start a trip — it's free</a>
-          <a class="btn btn-ghost btn-lg" id="demo-link" href="#/demo">See an example</a>
+          <a class="btn btn-accent btn-lg" href="#/new">Start a trip</a>
+          <a class="btn btn-ghost btn-lg" href="#/demo">See an example trip</a>
         </div>
-        <p class="fine">Takes 30 seconds. Your friends just open the link.</p>
-        <div class="mytrips" id="mytrips"></div>
+        <p class="fine">Free. No accounts. Works in any browser.</p>
+        <div class="mytrips hidden" id="mytrips"></div>
       </div>
-      <div class="mock" aria-hidden="true">
-        <div class="blob" style="width:220px;height:220px;background:var(--sun);top:-30px;right:-20px;opacity:.7"></div>
-        <div class="blob" style="width:180px;height:180px;background:#BDE6F7;bottom:-30px;left:-30px;opacity:.8"></div>
-        <div class="mock-card">
-          <div class="mock-top">
-            <div class="em">🌴</div>
-            <h3>Lisbon Easter</h3>
-            <small>3–7 April · 6 people · in 18 days</small>
-            <div class="avs">
-              <span class="av" style="background:#1F8A84">H</span><span class="av" style="background:#7B61FF">M</span><span class="av" style="background:#F2A541">S</span><span class="av" style="background:#2E86DE">J</span><span class="av" style="background:#E84393">A</span>
-            </div>
-          </div>
-          <div style="padding:14px 4px 0">
-            <div style="font-weight:800;font-family:var(--display);font-size:18px;margin-bottom:4px">Fri 4 April</div>
-            <div class="mock-row"><span class="t">10:00</span><b>Pastéis de Belém</b></div>
-            <div class="mock-row"><span class="t">14:30</span><b>Tram 28 to Alfama</b></div>
-            <div class="mock-row"><span class="t">21:00</span><b>Dinner in Bairro Alto</b></div>
-          </div>
-        </div>
-        <div class="mock-float f1">🗳️ Sintra or beach day?<div class="bar" style="width:170px"><i style="width:67%"></i></div><span class="muted small">Sintra · 4 of 6 votes</span></div>
-        <div class="mock-float f2">💸 Sam owes you<br><span style="font-family:var(--display);font-size:24px;color:var(--teal)">£42.50</span></div>
+      <div class="phone"><img src="assets/hero.png" alt="A Tripkit trip open on a phone, showing the day-by-day plan" width="560" height="1212"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Thirty seconds to set up. Nothing for your friends to install.</h2>
+      <div class="steps">
+        <div><span class="n">01</span><h3>Make the trip</h3><p>Name it, add the dates and the people coming.</p></div>
+        <div><span class="n">02</span><h3>Send the link</h3><p>Drop it in the group chat. Friends tap it, pick their name, and they're in.</p></div>
+        <div><span class="n">03</span><h3>Plan it together</h3><p>Every change shows up on everyone's phone within seconds.</p></div>
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <h2>Three steps. Zero accounts.</h2>
-      <p class="sub">Nobody wants to download another app for a weekend away. Tripkit works in any browser, on any phone.</p>
-      <div class="steps">
-        <div class="step"><div class="n" style="background:#FFE3DC;color:var(--coral)">1</div><h3>Make the trip</h3><p>Name it, pick the dates, add your friends. 30 seconds, tops.</p></div>
-        <div class="step"><div class="n" style="background:var(--mint);color:var(--teal)">2</div><h3>Drop the link in the chat</h3><p>Everyone taps it, picks their name, and they're in. No passwords, no downloads.</p></div>
-        <div class="step"><div class="n" style="background:#FFF1C9;color:#B07A00">3</div><h3>Plan it together, live</h3><p>Add plans, vote on ideas, split costs. Everyone sees every change instantly.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:20px">
-    <div class="wrap">
-      <h2>Everything a group trip needs.</h2>
-      <p class="sub">Nothing it doesn't.</p>
-      <div class="features">
-        <div class="feature" style="background:var(--sky)"><div class="ic">🗓️</div><h3>Day-by-day plan</h3><p>Times, places and links for every day. Export straight to everyone's calendar.</p></div>
-        <div class="feature" style="background:var(--mint)"><div class="ic">🗳️</div><h3>Group polls</h3><p>"Which Airbnb?" "Sintra or the beach?" Settle it in one tap, not forty messages.</p></div>
-        <div class="feature" style="background:#FFF1C9"><div class="ic">💸</div><h3>Split costs</h3><p>Log who paid for what. Tripkit works out the fewest payments to settle up.</p></div>
-        <div class="feature" style="background:#FFE3DC"><div class="ic">🎒</div><h3>Packing that's shared</h3><p>Who's bringing the speaker? Claim group items so nobody brings three hairdryers.</p></div>
-        <div class="feature" style="background:#EDE7FF"><div class="ic">⚡</div><h3>Live for everyone</h3><p>Changes appear on everyone's phone within seconds. One source of truth.</p></div>
-        <div class="feature" style="background:#fff;box-shadow:var(--shadow)"><div class="ic">🔗</div><h3>Just a link</h3><p>No accounts, no app store. If you can open WhatsApp, you can use Tripkit.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:20px">
-    <div class="wrap">
-      <h2>The group chat vs Tripkit</h2>
-      <div class="vs">
-        <div class="col" style="background:#fff;box-shadow:var(--shadow)">
-          <h3>😵‍💫 The group chat</h3>
+      <h2>Everything a group trip needs, in one place.</h2>
+      <div class="feature">
+        <div>
+          <h3>A plan everyone can see</h3>
+          <p>Each day of the trip gets its own list, with times, places and links. No more "wait, what time is the train?"</p>
           <ul>
-            <li>❌ "Wait, what time is the flight?" (scroll scroll scroll)</li>
-            <li>❌ 14 people reacting 👍 to three different plans</li>
-            <li>❌ A spreadsheet nobody opens</li>
-            <li>❌ Awkward "so... who owes who?" two weeks later</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Ideas without a day yet, kept to one side</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Export to Google or Apple Calendar</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Copy a tidy summary into the chat</li>
           </ul>
         </div>
-        <div class="col" style="background:var(--ink);color:#fff">
-          <h3 style="color:#fff">✨ Tripkit</h3>
+        <div class="shot"><img src="assets/plan.png" alt="The plan tab" loading="lazy"></div>
+      </div>
+      <div class="feature flip">
+        <div>
+          <h3>Decisions, made</h3>
+          <p>Ask the group a question and get a clear answer instead of fourteen thumbs-up on three different messages.</p>
           <ul>
-            <li>✅ The plan lives in one link, always up to date</li>
-            <li>✅ Polls with a clear winner</li>
-            <li>✅ Costs logged as you go</li>
-            <li>✅ Settle up in two taps when you're home</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>One tap to vote, tap again to change</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>See who hasn't voted yet</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Live results as votes come in</li>
           </ul>
         </div>
+        <div class="shot"><img src="assets/polls.png" alt="The polls tab" loading="lazy"></div>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Costs split as you go</h3>
+          <p>Log who paid for what during the trip. When you're home, Tripkit works out the fewest payments to settle up.</p>
+          <ul>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Split with everyone or just some people</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Unlimited costs, no daily caps</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Pounds, euros, dollars and more</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/money.png" alt="The costs tab" loading="lazy"></div>
+      </div>
+      <div class="feature flip">
+        <div>
+          <h3>Nobody brings three speakers</h3>
+          <p>Shared items get claimed, so each one is covered once. Everyone also gets a private checklist of their own.</p>
+          <ul>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Claim the group stuff in one tap</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your own list, only you see it</li>
+            <li><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Suggestions to get you started</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/packing.png" alt="The packing tab" loading="lazy"></div>
       </div>
     </div>
   </section>
 
-  <section class="section" style="padding-top:20px">
+  <section class="section">
     <div class="wrap">
       <h2>Questions</h2>
       <div class="faq">
-        <details><summary>Is it really free?</summary><p>Yes. Planning, polls, packing and cost-splitting are free with no limits on friends. No card, no trial.</p></details>
-        <details><summary>Does everyone need an account?</summary><p>No. Anyone with the trip link can open it and pick their name. That's it.</p></details>
-        <details><summary>Who can see my trip?</summary><p>Only people who have the link. Each trip gets a long random link that can't be guessed. Share it with your group and nobody else. Don't put passwords or passport numbers in it.</p></details>
-        <details><summary>Does it handle different currencies?</summary><p>Each trip has its own currency (pounds, euros, dollars and more) and all costs are split in that currency.</p></details>
-        <details><summary>Is there an app?</summary><p>It works in any browser. On your phone you can tap "Add to Home Screen" and it behaves just like an app.</p></details>
+        <div><h3>Is it free?</h3><p>Yes. Plans, polls, packing and splitting costs are free, with no limits on people or costs.</p></div>
+        <div><h3>Does everyone need an account?</h3><p>No. Anyone with the trip link opens it and picks their name.</p></div>
+        <div><h3>Who can see my trip?</h3><p>Only people with the link. Each link is long and random, so it can't be guessed. Don't put passwords or passport numbers in a trip.</p></div>
+        <div><h3>Is there an app?</h3><p>Tripkit works in any browser. To keep it on your phone, tap Install in the trip menu, or use Share and then Add to Home Screen on iPhone.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" style="border-top:0;padding-top:0">
     <div class="wrap">
-      <div class="cta-band">
-        <h2>Your next trip starts with one link.</h2>
-        <p>Make it now. Send it to the group. Done.</p>
-        <a class="btn btn-primary btn-lg" href="#/new" style="margin-top:10px">Start a trip</a>
+      <div class="cta">
+        <div><h2>Your next trip starts with one link.</h2><p>Make it now and send it to the group.</p></div>
+        <a class="btn btn-accent btn-lg" href="#/new">Start a trip</a>
       </div>
     </div>
   </section>
-  <footer><div class="wrap"><span>© <span id="yr"></span> Tripkit · Made in London</span><span><a href="privacy.html">Privacy</a> · <a href="mailto:hugochristie06@gmail.com">Contact</a></span></div></footer>
+  <footer class="site"><div class="wrap"><span>© <span id="yr"></span> Tripkit · Made in London</span><span><a href="privacy.html">Privacy</a> · <a href="mailto:hugochristie06@gmail.com">Contact</a></span></div></footer>
 </main>
 
 <main id="create" class="hidden"></main>
-<main id="trip" class="hidden"></main>
+<div id="trip" class="hidden"></div>
 <div id="modal-root"></div>
 <script src="app.js"></script>
 </body>

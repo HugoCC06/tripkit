@@ -1,4 +1,4 @@
-/* Tripkit: one link for the whole group trip. Vanilla JS, no build step. */
+/* Tripkit: one link for the whole group trip. Plain JS, no build step. */
 (() => {
 'use strict';
 
@@ -8,19 +8,35 @@ const KEY = 'sb_publishable_38kBa8pLiCnQ95iI2N-D0g_eaAH9y32';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxZGpobWViamlubWFzdG1ya3RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDgwODksImV4cCI6MjExMTgyNDA4OX0.adUxLy4ZVbi7wuPCzTyEKFOkIwPI-VbKmBSZGFVSO0M';
 const DEMO_ID = 'lisbon-demo';
 const POLL_MS = 5000;
-const COLORS = ['#1F8A84','#7B61FF','#F2A541','#2E86DE','#E84393','#FF5A3C','#16A085','#8E5A3C','#5F6CAF','#D35400','#2D3436','#00A8C6'];
-const GRADS = [
-  'linear-gradient(135deg,#FF7A55,#FF5A3C 55%,#F0447A)',
-  'linear-gradient(135deg,#137A74,#1F9E94 55%,#5CCDB6)',
-  'linear-gradient(135deg,#2E5BFF,#4F7BFF 55%,#62B6F5)',
-  'linear-gradient(135deg,#6A4CFF,#9461FF 55%,#E07BC4)',
-  'linear-gradient(135deg,#E08A1E,#F2A541 45%,#FF6B45)',
-  'linear-gradient(135deg,#1B1F2A,#2F3A52 60%,#55658A)'
-];
-const EMOJIS = ['🌴','🏔️','🏙️','🏖️','🎉','⛺','🚗','✈️','🎿','🍷','🎶','🧳'];
+const AV_COLORS = ['#2F6F5E','#6A55C9','#C98A2E','#2E6FB7','#B9457A','#D0543A','#3E8E8A','#7A5A3E','#5866A8','#A8552B','#4A4F5C','#2B8FB0'];
+const COVERS = ['#FF5A3C','#16181D','#2F5BDB','#1E7A57','#6B3FA0','#B4875A'];
 const CURRENCIES = ['GBP','EUR','USD','CHF','SEK','NOK','DKK','PLN','CZK','HUF','TRY','AUD','CAD','NZD','JPY','THB','MXN','BRL','ZAR','AED','INR'];
 const PACK_GROUP = ['Speaker','First aid kit','Playing cards','Sunscreen','Snacks','Adapter plugs','Umbrella','Board game'];
-const PACK_ME = ['Passport','Phone charger','Toothbrush','Headphones','Medication','Sunglasses','Swimwear','Wallet / cards'];
+const PACK_ME = ['Passport','Phone charger','Toothbrush','Headphones','Medication','Sunglasses','Swimwear','Bank card'];
+const TABS = [['plan','Plan','calendar'],['polls','Polls','poll'],['packing','Packing','bag'],['money','Costs','receipt'],['people','People','users']];
+
+// ---------- icons ----------
+const ICONS = {
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M16 3v4M8 3v4M3.5 10h17"/>',
+  poll:'<path d="M5 20V12M12 20V5M19 20v-6"/>',
+  bag:'<rect x="4.5" y="7.5" width="15" height="13" rx="2.5"/><path d="M9 7.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2.5M9 11.5v5M15 11.5v5"/>',
+  receipt:'<path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>',
+  users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.7-3.4 3.3-5.5 6.5-5.5s5.8 2.1 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.9c1.8.8 3 2.5 3.5 5.1"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M7 7l10 10M17 7L7 17"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  swap:'<path d="M7 16H3m0 0l3-3m-3 3l3 3M17 8h4m0 0l-3-3m3 3l-3 3M3 8h11M21 16H10"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
 // ---------- helpers ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -35,36 +51,33 @@ const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
 const pad = n => String(n).padStart(2, '0');
 const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseDay = s => { if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; };
-const fmtDay = (s, opts = { weekday:'short', day:'numeric', month:'short' }) => { const d = parseDay(s); return d ? d.toLocaleDateString('en-GB', opts) : ''; };
-
+const fmtDay = (s, o = { weekday:'short', day:'numeric', month:'short' }) => { const d = parseDay(s); return d ? d.toLocaleDateString('en-GB', o) : ''; };
 function fmtRange(a, b) {
   const da = parseDay(a), db = parseDay(b);
   if (!da) return '';
   if (!db || a === b) return da.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
-  const sameMonth = da.getMonth() === db.getMonth() && da.getFullYear() === db.getFullYear();
-  const left = sameMonth ? da.getDate() : da.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  const same = da.getMonth() === db.getMonth() && da.getFullYear() === db.getFullYear();
+  const left = same ? da.getDate() : da.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
   return `${left}–${db.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}`;
 }
 function countdown(a, b) {
   const da = parseDay(a); if (!da) return '';
-  const today = parseDay(isoDay(new Date()));
-  const db = parseDay(b) || da;
+  const today = parseDay(isoDay(new Date())); const db = parseDay(b) || da;
   const days = Math.round((da - today) / 864e5);
-  if (days > 1) return `in ${days} days`;
-  if (days === 1) return 'tomorrow!';
-  if (today <= db) return 'happening now 🎉';
-  return 'trip done ✓';
+  if (days > 1) return `In ${days} days`;
+  if (days === 1) return 'Tomorrow';
+  if (today <= db) return 'Happening now';
+  return 'Finished';
 }
 function daysBetween(a, b) {
   const da = parseDay(a); if (!da) return [];
-  const db = parseDay(b) || da;
-  const out = []; const d = new Date(da);
+  const db = parseDay(b) || da; const out = []; const d = new Date(da);
   while (d <= db && out.length < 31) { out.push(isoDay(d)); d.setDate(d.getDate() + 1); }
   return out;
 }
-function money(cents, cur) {
-  try { return new Intl.NumberFormat('en-GB', { style:'currency', currency: cur || 'GBP' }).format((cents || 0) / 100); }
-  catch { return ((cents || 0) / 100).toFixed(2) + ' ' + (cur || ''); }
+function money(c, cur) {
+  try { return new Intl.NumberFormat('en-GB', { style:'currency', currency: cur || 'GBP' }).format((c || 0) / 100); }
+  catch { return ((c || 0) / 100).toFixed(2) + ' ' + (cur || ''); }
 }
 function parseAmount(s) {
   const n = parseFloat(String(s).replace(/[^\d.,-]/g, '').replace(',', '.'));
@@ -74,11 +87,11 @@ function parseAmount(s) {
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
 }
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); toast('Copied!'); }
-  catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied!'); } catch { toast('Copy failed: select and copy manually'); } ta.remove(); }
+  try { await navigator.clipboard.writeText(text); toast('Copied'); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch { toast('Couldn’t copy. Select the text and copy it.'); } ta.remove(); }
 }
 
 // ---------- API ----------
@@ -91,32 +104,33 @@ async function rpc(fn, args) {
   if (!r.ok) {
     let m = 'Something went wrong. Try again.';
     try { const j = await r.json(); if (j && j.message) m = j.message; } catch {}
-    if (/read-only/i.test(m)) m = 'This is a demo trip. Start your own to edit!';
+    if (/read-only/i.test(m)) m = 'This is an example trip. Start your own to edit.';
     throw new Error(m);
   }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 
 // ---------- state ----------
-const S = { id: null, trip: null, tab: 'plan', me: null, open: null, drafts: {}, pending: 0, timer: null, sig: '', dirty: false, readonly: false, justCreated: false, live: true };
-
+const S = { id: null, trip: null, tab: 'plan', me: null, open: null, drafts: {}, pending: 0, timer: null, sig: '', ver: null, dirty: false, readonly: false, justCreated: false, live: true, offline: false };
 function D() {
   const items = (S.trip && S.trip.items) || [];
   const by = k => items.filter(i => i.kind === k).map(i => ({ id: i.id, ...i.data, _c: i.created_at }));
   const members = by('member');
-  const mm = Object.fromEntries(members.map(m => [m.id, m]));
-  return { members, mm, activities: by('activity'), polls: by('poll'), votes: by('vote'), packs: by('pack'), expenses: by('expense') };
+  return { members, mm: Object.fromEntries(members.map(m => [m.id, m])), activities: by('activity'), polls: by('poll'), votes: by('vote'), packs: by('pack'), expenses: by('expense') };
 }
 const tripData = () => (S.trip && S.trip.data) || {};
 const cur = () => tripData().currency || 'GBP';
-function av(m, size) {
-  if (!m) return `<span class="av" style="background:#c9bfae${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px` : ''}">?</span>`;
-  return `<span class="av" title="${esc(m.name)}" style="background:${esc(m.color || COLORS[0])}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px` : ''}">${esc(initial(m.name))}</span>`;
-}
+const coverColor = d => COVERS[(d.theme ?? 0) % COVERS.length];
+const av = (m, size) => {
+  const st = size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px` : '';
+  if (!m) return `<span class="av" style="background:#B8BCC6${st}">?</span>`;
+  return `<span class="av" title="${esc(m.name)}" style="background:${esc(m.color || AV_COLORS[0])}${st}">${esc(initial(m.name))}</span>`;
+};
 const nameOf = (id, mm) => id === S.me ? 'You' : (mm[id] ? mm[id].name : 'Someone');
+const strip = o => { const { id, _c, ...rest } = o; return rest; };
 
-// ---------- writes (optimistic) ----------
-function guard() { if (S.readonly) { toast('This is a demo. Start your own trip to edit!'); return false; } return true; }
+// ---------- writes ----------
+function guard() { if (S.readonly) { toast('This is an example trip. Start your own to edit.'); return false; } if (S.offline) { toast('You’re offline. Changes will work once you reconnect.'); return false; } return true; }
 async function put(kind, id, data) {
   if (!guard()) return;
   const items = S.trip.items; const ex = items.find(i => i.id === id);
@@ -142,7 +156,6 @@ async function refresh(force) {
   if (!S.id || S.pending > 0 || (S.refreshing && !force)) return;
   S.refreshing = true;
   try {
-    // cheap check first: only download the whole trip when something changed
     if (!force) {
       const v = await rpc('trip_version', { p_id: S.id });
       setLive(true);
@@ -154,28 +167,48 @@ async function refresh(force) {
     if (t && S.pending === 0 && t.id === S.id) {
       const sig = JSON.stringify([t.title, t.data, t.items.map(i => [i.id, i.data])]);
       if (sig !== S.sig) {
-        S.sig = sig; S.trip = t; rememberTrip(t);
+        S.sig = sig; S.trip = t; rememberTrip(t); cacheTrip(t);
         if (isTyping()) S.dirty = true; else render();
       }
     }
   } catch { setLive(false); }
   finally { S.refreshing = false; }
 }
-function setLive(on) { if (S.live === on) return; S.live = on; const el = $('#live'); if (el) { el.className = 'live' + (on ? '' : ' off'); el.lastChild.textContent = on ? ' Live' : ' Offline'; } }
+function setLive(on) {
+  const wasOffline = S.offline; S.offline = !on;
+  if (S.live === on) return; S.live = on;
+  document.querySelectorAll('[data-live]').forEach(el => { el.className = 'live' + (on ? '' : ' off'); el.lastChild.textContent = on ? 'Live' : 'Offline'; });
+  if (on && wasOffline) toast('Back online');
+}
 function startPolling() { stopPolling(); S.timer = setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS); }
 function stopPolling() { if (S.timer) clearInterval(S.timer); S.timer = null; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.id) refresh(); });
 document.addEventListener('focusout', () => { setTimeout(() => { if (S.dirty && !isTyping()) { S.dirty = false; render(); } }, 50); });
-
 function rememberTrip(t) {
   if (!t || t.id === DEMO_ID) return;
   const list = LS.get('tk_trips', []).filter(x => x.id !== t.id);
-  list.unshift({ id: t.id, title: t.title, emoji: (t.data && t.data.emoji) || '🧳' });
+  list.unshift({ id: t.id, title: t.title, color: coverColor(t.data || {}), start: (t.data || {}).start || '' });
   LS.set('tk_trips', list.slice(0, 8));
 }
+function cacheTrip(t) { if (t && t.id !== DEMO_ID) LS.set('tk_cache_' + t.id, t); }
+
+// ---------- install (home screen) ----------
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S.trip) render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('Tripkit installed'); if (S.trip) render(); });
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+async function install() {
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (r && r.outcome === 'accepted') toast('Installing…'); render(); return; }
+  modal(`<h2>Add Tripkit to your home screen</h2>
+    <p class="lead">${isIOS() ? 'In Safari, tap the Share button at the bottom of the screen, then <b>Add to Home Screen</b>.' : 'Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.'} It opens full-screen, like an app.</p>
+    <div class="acts"><button class="btn btn-primary" data-close>Got it</button></div>`, m => { $('[data-close]', m).onclick = closeModal; });
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ---------- router ----------
 function show(id) { ['landing','create','trip'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id)); }
+function setNav(html) { $('#nav-right').innerHTML = html; }
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'new') { leaveTrip(); return showCreate(); }
@@ -183,198 +216,215 @@ function route() {
   if (parts[0] === 't' && parts[1]) return openTrip(parts[1], parts[2] || 'plan');
   leaveTrip(); showLanding();
 }
-function leaveTrip() { stopPolling(); S.ver = null; S.id = null; S.trip = null; S.sig = ''; S.open = null; S.drafts = {}; }
+function leaveTrip() { stopPolling(); S.id = null; S.trip = null; S.sig = ''; S.ver = null; S.open = null; S.drafts = {}; }
 window.addEventListener('hashchange', route);
 
 // ---------- landing ----------
 function showLanding() {
   show('landing'); closeModal();
-  $('#nav-right').innerHTML = `<a class="btn btn-dark btn-sm" href="#/new">Start a trip</a>`;
-  document.title = 'Tripkit: one link for the whole group trip';
+  setNav(`<a class="btn btn-quiet hide-sm" href="#/demo">Example trip</a><a class="btn btn-primary" href="#/new">Start a trip</a>`);
+  document.title = 'Tripkit: plan the trip, not the group chat';
   const list = LS.get('tk_trips', []);
-  $('#mytrips').innerHTML = list.length ? `<span class="muted small" style="width:100%;font-weight:700">Your trips</span>` + list.map(t => `<a class="mytrip" href="#/t/${esc(t.id)}">${esc(t.emoji)} ${esc(t.title)}</a>`).join('') : '';
+  const el = $('#mytrips');
+  el.classList.toggle('hidden', !list.length);
+  el.innerHTML = list.length ? `<h4>Your trips</h4>` + list.map(t => `<a href="#/t/${esc(t.id)}"><span><span class="dot" style="background:${esc(t.color || COVERS[0])}"></span>${esc(t.title)}</span><span class="faint">${t.start ? esc(fmtDay(t.start, { day:'numeric', month:'short' })) : ''}</span></a>`).join('') : '';
   $('#yr').textContent = new Date().getFullYear();
   window.scrollTo(0, 0);
 }
 
 // ---------- create ----------
-const C = { emoji: '🌴', friends: [] };
+const C = { theme: 0, friends: [] };
+function guessCurrency() {
+  const l = navigator.language || 'en-GB';
+  if (/GB/.test(l)) return 'GBP'; if (/US/.test(l)) return 'USD';
+  if (/^(es|fr|de|it|pt|nl|fi|el|ga)|-(ES|FR|DE|IT|PT|NL|IE|AT|BE|FI|GR)/.test(l)) return 'EUR';
+  return 'GBP';
+}
 function showCreate() {
   show('create'); closeModal();
-  $('#nav-right').innerHTML = `<a class="btn btn-ghost btn-sm" href="#/">Back</a>`;
-  document.title = 'Start a trip · Tripkit';
-  C.friends = [];
+  setNav(`<a class="btn btn-quiet" href="#/">Cancel</a>`);
+  document.title = 'New trip · Tripkit';
+  C.friends = []; C.theme = 0;
   $('#create').innerHTML = `
   <form class="create" id="create-form" autocomplete="off">
-    <h1>Start a trip ✈️</h1>
-    <p class="sub">30 seconds. You can change everything later.</p>
-    <label class="field"><span>Trip name</span><input class="input" name="title" maxlength="80" placeholder="Lisbon Easter, Ski week, Leah's 21st…" required></label>
-    <div class="field"><span>Pick an icon</span><div class="emoji-pick" id="emoji-pick">${EMOJIS.map(e => `<button type="button" data-emoji="${e}" class="${e === C.emoji ? 'on' : ''}">${e}</button>`).join('')}</div></div>
-    <label class="field"><span>Where to? <span class="muted">(optional)</span></span><input class="input" name="destination" maxlength="80" placeholder="Lisbon, Portugal"></label>
-    <div class="row stack">
-      <label class="field"><span>From</span><input class="input" type="date" name="start"></label>
-      <label class="field"><span>To</span><input class="input" type="date" name="end"></label>
+    <h1>New trip</h1>
+    <p class="sub">You can change all of this later.</p>
+    <div class="card">
+      <h3>The trip</h3>
+      <label class="field"><span>Name</span><input class="input" name="title" maxlength="80" placeholder="Lisbon at Easter" required></label>
+      <label class="field"><span>Destination (optional)</span><input class="input" name="destination" maxlength="80" placeholder="Lisbon, Portugal"></label>
+      <div class="row stack">
+        <label class="field"><span>From</span><input class="input" type="date" name="start"></label>
+        <label class="field"><span>To</span><input class="input" type="date" name="end"></label>
+      </div>
+      <div class="row stack">
+        <label class="field"><span>Currency for costs</span><select class="input" name="currency">${CURRENCIES.map(c => `<option ${c === guessCurrency() ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <div class="field"><span>Colour</span><div class="swatches" id="cover-pick">${COVERS.map((c, i) => `<button type="button" data-theme="${i}" class="${i === 0 ? 'on' : ''}" style="background:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}</div></div>
+      </div>
     </div>
-    <label class="field"><span>Currency for splitting costs</span><select class="input" name="currency">${CURRENCIES.map(c => `<option ${c === guessCurrency() ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-    <label class="field"><span>Your name</span><input class="input" name="me" maxlength="40" placeholder="Hugo" required></label>
-    <div class="field"><span>Who's coming? <span class="muted">(add names, or let them add themselves from the link)</span></span>
-      <div class="row"><input class="input" id="friend-in" maxlength="40" placeholder="Type a name, press Enter"><button type="button" class="btn btn-ghost" id="friend-add">Add</button></div>
-      <div class="chips" id="friend-chips" style="margin-top:10px"></div>
+    <div class="card">
+      <h3>Who's going</h3>
+      <label class="field"><span>Your name</span><input class="input" name="me" maxlength="40" placeholder="Hugo" required></label>
+      <div class="field" style="margin-bottom:0"><span>Friends (optional, they can also add themselves)</span>
+        <div class="row"><input class="input" id="friend-in" maxlength="40" placeholder="Type a name and press Enter"><button type="button" class="btn btn-ghost" id="friend-add" style="flex:none">Add</button></div>
+        <div class="chips" id="friend-chips" style="margin-top:10px"></div>
+      </div>
     </div>
-    <button class="btn btn-primary btn-lg" style="width:100%;margin-top:8px" id="create-btn">Create trip & get link</button>
+    <button class="btn btn-accent btn-lg btn-block" style="margin-top:16px" id="create-btn">Create trip</button>
   </form>`;
   const form = $('#create-form');
-  const drawChips = () => { $('#friend-chips').innerHTML = C.friends.map((f, i) => `<span class="chip">${esc(f)} <span class="x" data-rm="${i}">✕</span></span>`).join(''); };
+  const drawChips = () => { $('#friend-chips').innerHTML = C.friends.map((f, i) => `<span class="chip">${esc(f)}<span class="x" data-rm="${i}" aria-label="Remove">${ic('x', 'sm')}</span></span>`).join(''); };
   const addFriend = () => { const inp = $('#friend-in'); const v = inp.value.trim(); if (v && C.friends.length < 40 && !C.friends.includes(v)) { C.friends.push(v); drawChips(); } inp.value = ''; inp.focus(); };
   $('#friend-add').onclick = addFriend;
   $('#friend-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFriend(); } });
-  $('#friend-chips').onclick = e => { const i = e.target.dataset.rm; if (i != null) { C.friends.splice(+i, 1); drawChips(); } };
-  $('#emoji-pick').onclick = e => { const b = e.target.closest('[data-emoji]'); if (!b) return; C.emoji = b.dataset.emoji; [...$('#emoji-pick').children].forEach(x => x.classList.toggle('on', x === b)); };
+  $('#friend-chips').onclick = e => { const x = e.target.closest('[data-rm]'); if (x) { C.friends.splice(+x.dataset.rm, 1); drawChips(); } };
+  $('#cover-pick').onclick = e => { const b = e.target.closest('[data-theme]'); if (!b) return; C.theme = +b.dataset.theme; [...$('#cover-pick').children].forEach(x => x.classList.toggle('on', x === b)); };
   form.start.addEventListener('change', () => { if (!form.end.value || form.end.value < form.start.value) form.end.value = form.start.value; });
   form.onsubmit = async e => {
     e.preventDefault();
-    const pending = $('#friend-in').value.trim(); if (pending && !C.friends.includes(pending)) C.friends.push(pending);
+    const pend = $('#friend-in').value.trim(); if (pend && !C.friends.includes(pend)) C.friends.push(pend);
     const f = Object.fromEntries(new FormData(form));
     if (f.start && f.end && f.end < f.start) { toast('The end date is before the start date'); return; }
     const btn = $('#create-btn'); btn.disabled = true; btn.textContent = 'Creating…';
     try {
-      const data = { destination: f.destination.trim(), start: f.start || '', end: f.end || f.start || '', currency: f.currency, emoji: C.emoji, theme: Math.floor(Math.random() * 5) };
+      const data = { destination: f.destination.trim(), start: f.start || '', end: f.end || f.start || '', currency: f.currency, theme: C.theme };
       const id = await rpc('create_trip', { p_title: f.title.trim(), p_data: data });
       const meId = uid('m');
-      await rpc('upsert_item', { p_trip: id, p_id: meId, p_kind: 'member', p_data: { name: f.me.trim(), color: COLORS[0] } });
-      await Promise.all(C.friends.map((n, i) => rpc('upsert_item', { p_trip: id, p_id: uid('m'), p_kind: 'member', p_data: { name: n, color: COLORS[(i + 1) % COLORS.length] } })));
-      LS.set(meKey(id), meId);
-      S.justCreated = true;
+      await rpc('upsert_item', { p_trip: id, p_id: meId, p_kind: 'member', p_data: { name: f.me.trim(), color: AV_COLORS[0] } });
+      await Promise.all(C.friends.map((n, i) => rpc('upsert_item', { p_trip: id, p_id: uid('m'), p_kind: 'member', p_data: { name: n, color: AV_COLORS[(i + 1) % AV_COLORS.length] } })));
+      LS.set(meKey(id), meId); S.justCreated = true;
       location.hash = '#/t/' + id;
-    } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'Create trip & get link'; }
+    } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'Create trip'; }
   };
-  window.scrollTo(0, 0);
-  setTimeout(() => form.title.focus(), 50);
-}
-function guessCurrency() {
-  const l = (navigator.language || 'en-GB');
-  if (/GB/.test(l)) return 'GBP';
-  if (/US/.test(l)) return 'USD';
-  if (/^(es|fr|de|it|pt|nl|fi|el|ga)|-(ES|FR|DE|IT|PT|NL|IE|AT|BE|FI|GR)/.test(l)) return 'EUR';
-  return 'GBP';
+  window.scrollTo(0, 0); setTimeout(() => form.title.focus(), 50);
 }
 
 // ---------- trip ----------
 async function openTrip(id, tab) {
-  S.tab = ['plan','polls','packing','money','people'].includes(tab) ? tab : 'plan';
+  S.tab = TABS.some(t => t[0] === tab) ? tab : 'plan';
   show('trip');
-  $('#nav-right').innerHTML = `<a class="btn btn-ghost btn-sm" href="#/new">+ New trip</a>`;
-  if (S.id === id && S.trip) { render(); window.scrollTo({ top: Math.min(window.scrollY, 260) }); return; }
+  setNav(`<a class="btn btn-quiet hide-sm" href="#/">My trips</a><a class="btn btn-ghost" href="#/new">${ic('plus', 'sm')} New trip</a>`);
+  if (S.id === id && S.trip) { S.open = null; render(); window.scrollTo(0, 0); return; }
   leaveTrip(); S.id = id; S.readonly = id === DEMO_ID;
-  $('#trip').innerHTML = `<div class="loading"><div><div class="spinner"></div>Loading trip…</div></div>`;
-  try {
-    const t = await rpc('get_trip', { p_id: id });
-    if (S.id !== id) return;
-    if (!t) { $('#trip').innerHTML = `<div class="wrap"><div class="card empty" style="margin-top:40px"><span class="big">🧭</span><h2>Trip not found</h2><p>Check the link is complete, or start a new trip.</p><a class="btn btn-primary" href="#/new">Start a trip</a></div></div>`; return; }
-    S.trip = t; S.sig = ''; rememberTrip(t);
-    S.me = LS.get(meKey(id), null);
-    const { members } = D();
-    if (S.readonly) S.me = (members[0] || {}).id || null;
-    render(); startPolling();
-    if (!S.readonly && (!S.me || !members.some(m => m.id === S.me))) whoModal();
-    else if (S.justCreated) { S.justCreated = false; shareModal(true); }
-  } catch (e) {
-    $('#trip').innerHTML = `<div class="wrap"><div class="card empty" style="margin-top:40px"><span class="big">📡</span><h2>Couldn't load the trip</h2><p>${esc(e.message)}</p><button class="btn btn-primary" onclick="location.reload()">Try again</button></div></div>`;
+  $('#trip').innerHTML = `<div class="loading"><div><div class="spinner"></div>Loading trip</div></div>`;
+  let t = null;
+  try { t = await rpc('get_trip', { p_id: id }); S.offline = false; S.live = true; }
+  catch (e) {
+    t = LS.get('tk_cache_' + id, null);
+    if (!t) { $('#trip').innerHTML = `<div class="notice"><h2>Couldn’t load this trip</h2><p>${esc(e.message === 'Failed to fetch' ? 'Check your connection and try again.' : e.message)}</p><button class="btn btn-primary" onclick="location.reload()">Try again</button></div>`; return; }
+    S.offline = true; S.live = false;
   }
+  if (S.id !== id) return;
+  if (!t) { $('#trip').innerHTML = `<div class="notice"><h2>Trip not found</h2><p>Check that the link is complete, or start a new trip.</p><a class="btn btn-accent" href="#/new">Start a trip</a></div>`; return; }
+  S.trip = t; S.sig = ''; rememberTrip(t); if (!S.offline) cacheTrip(t);
+  S.me = LS.get(meKey(id), null);
+  const { members } = D();
+  if (S.readonly) S.me = (members[0] || {}).id || null;
+  render(); startPolling();
+  if (!S.readonly && !S.offline && (!S.me || !members.some(m => m.id === S.me))) whoModal();
+  else if (S.justCreated) { S.justCreated = false; shareModal(true); }
 }
 
 function render() {
   if (!S.trip) return;
-  const t = S.trip, d = tripData(), X = D();
+  const t = S.trip, d = tripData(), X = D(), me = X.mm[S.me];
   document.title = `${t.title} · Tripkit`;
-  const me = X.mm[S.me];
-  const counts = {
-    plan: X.activities.length, polls: X.polls.length,
-    packing: X.packs.filter(p => p.shared || p.owner === S.me).length,
-    money: X.expenses.length, people: X.members.length
-  };
-  const tabs = [['plan','🗓️','Plan'],['polls','🗳️','Polls'],['packing','🎒','Packing'],['money','💸','Money'],['people','👥','People']];
   const base = S.readonly ? '#/demo' : '#/t/' + S.id;
-  const meta = [d.destination && `📍 ${esc(d.destination)}`, d.start && `🗓️ ${esc(fmtRange(d.start, d.end))}`, d.start && `⏳ ${esc(countdown(d.start, d.end))}`].filter(Boolean);
+  const counts = { plan: X.activities.length, polls: X.polls.length, packing: X.packs.filter(p => p.shared || p.owner === S.me).length, money: X.expenses.filter(e => !e.settle).length, people: X.members.length };
+  const when = d.start ? countdown(d.start, d.end) : '';
+  const live = `<span class="live${S.live ? '' : ' off'}" data-live><i></i>${S.live ? 'Live' : 'Offline'}</span>`;
+  const showInstall = !isStandalone() && !S.readonly;
   const scrollY = window.scrollY;
   $('#trip').innerHTML = `
-  <div class="wrap">
-    ${S.readonly ? `<div class="card" style="background:#FFF1C9;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 0;padding:16px 20px"><b>👀 This is an example trip (read-only).</b><a class="btn btn-primary btn-sm" href="#/new">Start your own, free</a></div>` : ''}
-    <header class="trip-head">
-      <div class="cover" style="background:${GRADS[(d.theme ?? 0) % GRADS.length]}">
-        <div class="cover-deco"></div>
-        <div class="em">${esc(d.emoji || '🧳')}</div>
-        <h1 data-act="edit-trip" title="Edit trip">${esc(t.title)}</h1>
-        <div class="meta">${meta.map(m => `<span>${m}</span>`).join('')}${!d.start && !S.readonly ? `<span data-act="edit-trip" style="cursor:pointer">＋ Add dates</span>` : ''}</div>
-        <div class="avs">${X.members.slice(0, 10).map(m => av(m)).join('')}${X.members.length > 10 ? `<span class="av" style="background:rgba(0,0,0,.25)">+${X.members.length - 10}</span>` : ''}</div>
-        <div class="actions">
-          <button class="btn btn-sm" data-act="share">🔗 Invite</button>
-          ${S.readonly ? '' : `<button class="btn btn-sm" data-act="edit-trip">✏️ Edit</button>`}
+  ${S.readonly ? `<div class="banner"><span>You’re viewing an example trip. It’s read-only.</span><a class="btn btn-accent btn-sm" href="#/new">Start your own trip</a></div>` : ''}
+  <div class="trip" style="--trip:${coverColor(d)}">
+    <aside class="side">
+      <div class="trip-card">
+        ${S.readonly ? '' : `<button class="icon-btn edit" data-act="edit-trip" title="Edit trip" aria-label="Edit trip">${ic('edit', 'sm')}</button>`}
+        <h1>${esc(t.title)}</h1>
+        <div class="meta">
+          ${d.destination ? `<div>${ic('pin')}${esc(d.destination)}</div>` : ''}
+          ${d.start ? `<div>${ic('calendar')}${esc(fmtRange(d.start, d.end))}</div>` : (S.readonly ? '' : `<div><button class="link-btn" style="color:inherit" data-act="edit-trip">Add dates</button></div>`)}
         </div>
+        ${when ? `<span class="when">${esc(when)}</span>` : ''}
+        <div class="avs">${X.members.slice(0, 8).map(m => av(m)).join('')}${X.members.length > 8 ? `<span class="av" style="background:rgba(0,0,0,.3)">+${X.members.length - 8}</span>` : ''}</div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap">
-        <span id="live" class="live${S.live ? '' : ' off'}"><i></i> ${S.live ? 'Live' : 'Offline'}</span>
-        ${me ? `<span class="small muted">You're <b style="color:var(--ink)">${esc(me.name)}</b> · <button class="addlink small" style="padding:0" data-act="switch">not you?</button></span>` : ''}
+      <div class="mobile-bar">
+        ${me ? `<span class="whoami small">${av(me, 22)}<span>${esc(me.name)}</span><button class="link-btn" data-act="switch">Not you?</button></span>` : live}
+        <span style="display:flex;gap:6px">${showInstall ? `<button class="btn btn-ghost btn-sm" data-act="install">${ic('phone', 'sm')}Install</button>` : ''}<button class="btn btn-primary btn-sm" data-act="share">${ic('link', 'sm')}Invite</button></span>
       </div>
-      <nav class="tabs">${tabs.map(([k, ic, label]) => `<a class="tab ${S.tab === k ? 'on' : ''}" href="${base}/${k}">${ic} ${label}${counts[k] ? ` <span class="cnt">${counts[k]}</span>` : ''}</a>`).join('')}</nav>
-    </header>
-    <section class="panel">${({ plan: planPanel, polls: pollsPanel, packing: packPanel, money: moneyPanel, people: peoplePanel })[S.tab](X)}</section>
-    <p class="made">Planned with <a href="#/">Tripkit</a>: free group trip planning. <a href="#/new">Plan your own →</a></p>
-  </div>`;
+      <nav class="side-nav">${TABS.map(([k, label, icon]) => `<a class="nav-item ${S.tab === k ? 'on' : ''}" href="${base}/${k}">${ic(icon)}${label}<span class="cnt">${counts[k] || ''}</span></a>`).join('')}</nav>
+      <div class="side-foot">
+        <button class="btn btn-primary btn-block" data-act="share">${ic('link', 'sm')}Invite people</button>
+        ${showInstall ? `<button class="btn btn-ghost btn-block" data-act="install">${ic('phone', 'sm')}Install on your phone</button>` : ''}
+        ${me ? `<div class="whoami">${av(me, 22)}<span>You’re ${esc(me.name)}</span><button class="link-btn" data-act="switch">Change</button></div>` : ''}
+        ${live}
+      </div>
+    </aside>
+    <main class="main">${({ plan: planPanel, polls: pollsPanel, packing: packPanel, money: moneyPanel, people: peoplePanel })[S.tab](X)}
+      <p class="made">Planned with <a href="#/">Tripkit</a>. <a href="#/new">Plan your own trip</a>.</p>
+    </main>
+  </div>
+  <nav class="tabbar">${TABS.map(([k, label, icon]) => `<a class="${S.tab === k ? 'on' : ''}" href="${base}/${k}">${ic(icon)}${label}</a>`).join('')}</nav>`;
   document.querySelectorAll('#trip [data-draft]').forEach(el => { const v = S.drafts[el.dataset.draft]; if (v != null) el.value = v; });
   window.scrollTo(0, scrollY);
   const af = $('#trip [data-autofocus]'); if (af && !isTyping()) af.focus({ preventScroll: true });
 }
+const head = (title, sub, acts = '') => `<header class="main-head"><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</header>`;
 
 // ----- plan -----
 function planPanel(X) {
-  const d = tripData();
-  const days = daysBetween(d.start, d.end);
+  const d = tripData(); const days = daysBetween(d.start, d.end);
   const sortT = (a, b) => (a.time || '99').localeCompare(b.time || '99') || String(a._c).localeCompare(String(b._c));
-  const dayCard = (day, idx) => {
-    const acts = X.activities.filter(a => a.day === day).sort(sortT);
-    const key = 'act:' + day;
-    return `<div class="card day">
-      <div class="card-head"><div class="day-label"><span class="dn">${esc(fmtDay(day, { weekday:'long', day:'numeric', month:'short' }))}</span><span class="muted small">Day ${idx + 1}</span></div></div>
-      ${acts.map(a => actRow(a, X)).join('') || `<p class="muted small" style="margin:0">Nothing planned yet.</p>`}
-      ${actForm(key, day)}
-    </div>`;
-  };
   const ideas = X.activities.filter(a => !a.day || !days.includes(a.day)).sort(sortT);
-  const hasAny = X.activities.length > 0;
-  return `
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-    ${hasAny ? `<button class="btn btn-ghost btn-sm" data-act="ics">📅 Add to calendar</button><button class="btn btn-ghost btn-sm" data-act="copy-plan">📋 Copy plan for the chat</button>` : ''}
-  </div>
-  ${days.length ? '' : `<div class="card" style="background:var(--sky)"><b>Tip:</b> add trip dates to get a day-by-day plan. ${S.readonly ? '' : `<button class="addlink" data-act="edit-trip">Add dates →</button>`}</div>`}
-  ${days.map(dayCard).join('')}
-  <div class="card">
-    <div class="card-head"><h3>💡 ${days.length ? 'Ideas, no day yet' : 'Plans & ideas'}</h3></div>
-    ${ideas.map(a => actRow(a, X)).join('') || `<p class="muted small" style="margin:0">Dump restaurant tips, things to see and maybes here.</p>`}
-    ${actForm('act:none', '')}
-  </div>`;
+  const has = X.activities.length > 0;
+  const acts = (has ? `<button class="btn btn-ghost btn-sm" data-act="ics">${ic('download', 'sm')}Calendar</button><button class="btn btn-ghost btn-sm" data-act="copy-plan">${ic('copy', 'sm')}Copy</button>` : '') +
+    (S.readonly ? '' : `<button class="btn btn-primary btn-sm" data-act="add-act" data-day="${esc(days.find(x => x >= isoDay(new Date())) || days[0] || '')}">${ic('plus', 'sm')}Add plan</button>`);
+  const sub = days.length ? `${days.length} day${days.length > 1 ? 's' : ''} · ${X.activities.length} plan${X.activities.length === 1 ? '' : 's'}` : 'Add dates to get a day-by-day plan.';
+  const dayPanel = (day, i) => {
+    const list = X.activities.filter(a => a.day === day).sort(sortT);
+    return `<section class="panel">
+      <div class="panel-head"><div class="day-head"><h3>${esc(fmtDay(day, { weekday:'long', day:'numeric', month:'long' }))}</h3><span class="d">Day ${i + 1}</span></div></div>
+      ${list.map(a => actRow(a, X)).join('') || `<p class="empty-row">Nothing planned yet.</p>`}
+      ${S.readonly ? '' : `<button class="add-row" data-act="add-act" data-day="${esc(day)}">${ic('plus', 'sm')}Add to ${esc(fmtDay(day, { weekday:'long' }))}</button>`}
+    </section>`;
+  };
+  return head('Plan', sub, acts) + actForm(days) + days.map(dayPanel).join('') + `
+    <section class="panel">
+      <div class="panel-head"><h3>${days.length ? 'Ideas' : 'Plans and ideas'}</h3><span class="aside">${days.length ? 'Not on a day yet' : ''}</span></div>
+      ${ideas.map(a => actRow(a, X)).join('') || `<p class="empty-row">Restaurant tips, things to see, maybes.</p>`}
+      ${S.readonly ? '' : `<button class="add-row" data-act="add-act" data-day="">${ic('plus', 'sm')}Add an idea</button>`}
+    </section>`;
 }
 function actRow(a, X) {
-  const maps = a.place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place + (tripData().destination ? ', ' + tripData().destination : ''))}` : '';
+  const dest = tripData().destination;
+  const maps = a.place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place + (dest ? ', ' + dest : ''))}` : '';
   const link = a.link && /^https?:\/\//i.test(a.link) ? a.link : '';
-  return `<div class="item">
+  let host = ''; try { host = link ? new URL(link).hostname.replace(/^www\./, '') : ''; } catch {}
+  return `<div class="rowi">
     <span class="time ${a.time ? '' : 'none'}">${esc(a.time || '—')}</span>
-    <div class="grow">
-      <div class="title">${esc(a.title)}</div>
-      <div class="sub">${a.place ? `<a href="${esc(maps)}" target="_blank" rel="noopener">📍 ${esc(a.place)}</a> · ` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener nofollow">🔗 link</a> · ` : ''}added by ${esc(nameOf(a.by, X.mm))}</div>
+    <div class="grow"><div class="t">${esc(a.title)}</div>
+      ${(a.place || link) ? `<div class="s">${a.place ? `<a href="${esc(maps)}" target="_blank" rel="noopener">${ic('pin', 'sm')}${esc(a.place)}</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener nofollow">${ic('ext', 'sm')}${esc(host || 'Link')}</a>` : ''}</div>` : ''}
     </div>
-    ${S.readonly ? '' : `<button class="icon-btn" data-act="del" data-id="${esc(a.id)}" title="Remove">✕</button>`}
+    <span class="faint" style="font-size:12px" title="Added by ${esc(nameOf(a.by, X.mm))}">${av(X.mm[a.by], 20)}</span>
+    ${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(a.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}
   </div>`;
 }
-function actForm(key, day) {
-  if (S.readonly) return '';
-  if (S.open !== key) return `<button class="addlink" data-act="open" data-key="${esc(key)}">＋ Add ${day ? 'to this day' : 'an idea'}</button>`;
-  return `<form class="inline-add" data-form="activity" data-day="${esc(day)}">
-    <input class="input" type="time" name="time" data-draft="${key}:time" style="flex:0 0 120px">
-    <input class="input" name="title" placeholder="What? e.g. Dinner at Taberna" maxlength="120" required data-draft="${key}:title" data-autofocus style="flex:2 1 200px">
-    <input class="input" name="place" placeholder="Where? (optional)" maxlength="120" data-draft="${key}:place" style="flex:1 1 150px">
-    <input class="input" name="link" placeholder="Link (optional)" maxlength="400" data-draft="${key}:link" style="flex:1 1 150px">
-    <button class="btn btn-primary btn-sm">Add</button><button type="button" class="btn btn-ghost btn-sm" data-act="close">Cancel</button>
+function actForm(days) {
+  if (S.readonly || S.open !== 'act') return '';
+  const day = S.drafts['act:day'] ?? '';
+  return `<form class="form-panel" data-form="activity">
+    <h3>Add a plan</h3>
+    <label class="field"><span>What</span><input class="input" name="title" maxlength="120" placeholder="Dinner at Taberna da Rua" required data-draft="act:title" data-autofocus></label>
+    <div class="row">
+      <label class="field" style="flex:2"><span>Day</span><select class="input" name="day" data-draft="act:day">${days.map(x => `<option value="${x}" ${x === day ? 'selected' : ''}>${esc(fmtDay(x, { weekday:'short', day:'numeric', month:'short' }))}</option>`).join('')}<option value="" ${day === '' ? 'selected' : ''}>No day yet (idea)</option></select></label>
+      <label class="field" style="flex:1;min-width:110px"><span>Time</span><input class="input" type="time" name="time" data-draft="act:time"></label>
+    </div>
+    <div class="row">
+      <label class="field"><span>Where (optional)</span><input class="input" name="place" maxlength="120" placeholder="Bairro Alto" data-draft="act:place"></label>
+      <label class="field"><span>Link (optional)</span><input class="input" name="link" maxlength="400" placeholder="Booking or menu link" data-draft="act:link"></label>
+    </div>
+    <div class="acts"><button type="button" class="btn btn-quiet" data-act="close">Cancel</button><button class="btn btn-primary">Add plan</button></div>
   </form>`;
 }
 
@@ -382,225 +432,211 @@ function actForm(key, day) {
 function pollsPanel(X) {
   const polls = [...X.polls].sort((a, b) => String(b._c).localeCompare(String(a._c)));
   const n = S.drafts['poll:n'] || 2;
-  const form = S.readonly ? '' : (S.open === 'poll' ? `
-    <form class="card" data-form="poll">
-      <h3 style="margin-bottom:12px">New poll</h3>
+  const form = S.readonly || S.open !== 'poll' ? '' : `
+    <form class="form-panel" data-form="poll">
+      <h3>New poll</h3>
       <label class="field"><span>Question</span><input class="input" name="q" maxlength="140" placeholder="Which weekend works?" required data-draft="poll:q" data-autofocus></label>
-      ${Array.from({ length: n }, (_, i) => `<input class="input" name="o${i}" maxlength="80" placeholder="Option ${i + 1}" data-draft="poll:o${i}" style="margin-bottom:8px" ${i < 2 ? 'required' : ''}>`).join('')}
-      ${n < 8 ? `<button type="button" class="addlink" data-act="poll-more">＋ Another option</button>` : ''}
-      <div style="display:flex;gap:10px;margin-top:10px"><button class="btn btn-primary">Create poll</button><button type="button" class="btn btn-ghost" data-act="close">Cancel</button></div>
-    </form>` : `<button class="btn btn-primary" data-act="open" data-key="poll" style="margin-bottom:18px">＋ New poll</button>`);
-  if (!polls.length) return form + `<div class="card empty"><span class="big">🗳️</span><b>No polls yet</b><p>Stop the "so what are we doing?" loop. Ask the group, get a clear answer.</p></div>`;
-  return form + `<div class="grid2">${polls.map(p => pollCard(p, X)).join('')}</div>`;
+      <div class="field"><span>Options</span>${Array.from({ length: n }, (_, i) => `<input class="input" name="o${i}" maxlength="80" placeholder="Option ${i + 1}" data-draft="poll:o${i}" style="margin-bottom:8px" ${i < 2 ? 'required' : ''}>`).join('')}
+      ${n < 8 ? `<button type="button" class="link-btn" data-act="poll-more">Add another option</button>` : ''}</div>
+      <div class="acts"><button type="button" class="btn btn-quiet" data-act="close">Cancel</button><button class="btn btn-primary">Create poll</button></div>
+    </form>`;
+  const acts = S.readonly ? '' : `<button class="btn btn-primary btn-sm" data-act="open" data-key="poll">${ic('plus', 'sm')}New poll</button>`;
+  const body = polls.length ? polls.map(p => pollCard(p, X)).join('') : `<section class="panel"><p class="empty-row">No polls yet. Ask the group something: dates, where to stay, what to do on Saturday.</p></section>`;
+  return head('Polls', polls.length ? `${polls.length} poll${polls.length > 1 ? 's' : ''}` : '', acts) + form + body;
 }
 function pollCard(p, X) {
-  const votes = X.votes.filter(v => v.poll === p.id && X.mm[v.member]);
-  const total = votes.length;
+  const votes = X.votes.filter(v => v.poll === p.id && X.mm[v.member]); const total = votes.length;
   const mine = (votes.find(v => v.member === S.me) || {}).choice;
   const counts = Object.fromEntries((p.options || []).map(o => [o.id, votes.filter(v => v.choice === o.id)]));
-  const lens = Object.values(counts).map(v => v.length); const max = Math.max(0, ...lens); const uniqueMax = lens.filter(l => l === max).length === 1;
+  const lens = Object.values(counts).map(v => v.length); const max = Math.max(0, ...lens); const uniq = lens.filter(l => l === max).length === 1;
   const waiting = X.members.filter(m => !votes.some(v => v.member === m.id));
-  return `<div class="card">
-    <div class="card-head" style="align-items:flex-start"><h3>${esc(p.q)}</h3>${S.readonly ? '' : `<button class="icon-btn" data-act="del-poll" data-id="${esc(p.id)}" title="Delete poll">✕</button>`}</div>
-    <div class="muted small">by ${esc(nameOf(p.by, X.mm))} · ${total} vote${total === 1 ? '' : 's'}</div>
+  return `<section class="panel">
+    <div class="panel-head" style="align-items:flex-start"><div><div class="poll-q">${esc(p.q)}</div><div class="faint" style="font-size:13px">Asked by ${esc(nameOf(p.by, X.mm))} · ${total} vote${total === 1 ? '' : 's'}</div></div>
+      ${S.readonly ? '' : `<button class="icon-btn" data-act="del-poll" data-id="${esc(p.id)}" aria-label="Delete poll">${ic('x', 'sm')}</button>`}</div>
     ${(p.options || []).map(o => {
       const vs = counts[o.id] || []; const pct = total ? Math.round(vs.length / total * 100) : 0;
-      return `<button class="poll-opt ${mine === o.id ? 'mine' : ''}" data-act="vote" data-poll="${esc(p.id)}" data-opt="${esc(o.id)}">
-        <span class="fill" style="width:${pct}%"></span><span class="radio"></span>
-        <span style="font-weight:700">${esc(o.text)}${vs.length && vs.length === max && uniqueMax && total > 1 ? ' 🏆' : ''}</span>
-        <span class="avs" style="margin-top:0">${vs.slice(0, 5).map(v => av(X.mm[v.member])).join('')}</span>
-        <span class="pct">${pct}%</span></button>`;
+      return `<button class="opt ${mine === o.id ? 'mine' : ''}" data-act="vote" data-poll="${esc(p.id)}" data-opt="${esc(o.id)}">
+        <span class="bar" style="width:${pct}%"></span><span class="radio"></span>
+        <span class="lbl">${esc(o.text)}${vs.length === max && uniq && total > 1 ? '<span class="lead">Leading</span>' : ''}</span>
+        <span class="avs">${vs.slice(0, 4).map(v => av(X.mm[v.member])).join('')}</span><span class="pct">${pct}%</span></button>`;
     }).join('')}
-    ${waiting.length && total ? `<p class="muted small" style="margin:12px 0 0">Waiting on: ${waiting.map(m => esc(m.id === S.me ? 'you' : m.name)).join(', ')}</p>` : ''}
-  </div>`;
+    ${waiting.length && total ? `<div class="poll-foot">Waiting for ${waiting.map(m => esc(m.id === S.me ? 'you' : m.name)).join(', ')}</div>` : ''}
+  </section>`;
 }
 
 // ----- packing -----
 function packPanel(X) {
-  const group = X.packs.filter(p => p.shared).sort((a, b) => String(a._c).localeCompare(String(b._c)));
-  const mine = X.packs.filter(p => !p.shared && p.owner === S.me).sort((a, b) => String(a._c).localeCompare(String(b._c)));
+  const byC = (a, b) => String(a._c).localeCompare(String(b._c));
+  const group = X.packs.filter(p => p.shared).sort(byC);
+  const mine = X.packs.filter(p => !p.shared && p.owner === S.me).sort(byC);
   const row = (p, shared) => {
     const who = X.mm[p.who];
-    return `<div class="item ${p.done ? 'done' : ''}">
-      <span class="check ${p.done ? 'on' : ''}" data-act="pack-done" data-id="${esc(p.id)}">${p.done ? '✓' : ''}</span>
-      <div class="grow"><div class="title">${esc(p.text)}</div></div>
-      ${shared ? (who ? `<button class="claim taken" style="background:${esc(who.color)}" data-act="claim" data-id="${esc(p.id)}">${esc(p.who === S.me ? 'You' : who.name)}</button>` : `<button class="claim" data-act="claim" data-id="${esc(p.id)}">I'll bring it</button>`) : ''}
-      ${S.readonly ? '' : `<button class="icon-btn" data-act="del" data-id="${esc(p.id)}" title="Remove">✕</button>`}
+    return `<div class="rowi ${p.done ? 'done' : ''}">
+      <button class="check ${p.done ? 'on' : ''}" data-act="pack-done" data-id="${esc(p.id)}" aria-label="${p.done ? 'Mark not packed' : 'Mark packed'}">${p.done ? ic('check') : ''}</button>
+      <div class="grow"><div class="t">${esc(p.text)}</div></div>
+      ${shared ? (who ? `<button class="claim taken" data-act="claim" data-id="${esc(p.id)}">${av(who, 18)}${esc(p.who === S.me ? 'You' : who.name)}</button>` : `<button class="claim" data-act="claim" data-id="${esc(p.id)}">I’ll bring it</button>`) : ''}
+      ${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(p.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}
     </div>`;
   };
   const sugg = (list, have, shared) => {
     const left = list.filter(s => !have.some(h => h.text.toLowerCase() === s.toLowerCase())).slice(0, 6);
-    return S.readonly || !left.length ? '' : `<div class="chips" style="margin-top:12px">${left.map(s => `<span class="chip" data-act="pack-sugg" data-shared="${shared ? 1 : 0}" data-text="${esc(s)}">＋ ${esc(s)}</span>`).join('')}</div>`;
+    return S.readonly || !left.length ? '' : `<div class="suggest"><p>Suggestions</p><div class="chips">${left.map(s => `<span class="chip" data-act="pack-sugg" data-shared="${shared ? 1 : 0}" data-text="${esc(s)}">${ic('plus', 'sm')}${esc(s)}</span>`).join('')}</div></div>`;
   };
-  const add = (shared) => S.readonly ? '' : `<form class="inline-add" data-form="pack" data-shared="${shared ? 1 : 0}"><input class="input" name="text" maxlength="80" placeholder="${shared ? 'Add a group item…' : 'Add to your list…'}" required data-draft="pack:${shared ? 'g' : 'm'}" style="flex:1"><button class="btn btn-dark btn-sm">Add</button></form>`;
+  const add = shared => S.readonly ? '' : `<form class="inline-add" data-form="pack" data-shared="${shared ? 1 : 0}"><input class="input" name="text" maxlength="80" placeholder="${shared ? 'Add a shared item' : 'Add to your list'}" required data-draft="pack:${shared ? 'g' : 'm'}" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`;
   const claimed = group.filter(g => g.who).length;
-  return `<div class="grid2">
-    <div class="card"><div class="card-head"><h3>🤝 Group stuff</h3><span class="muted small">${claimed}/${group.length} claimed</span></div>
-      <p class="muted small" style="margin:-6px 0 8px">Things only one person needs to bring.</p>
-      ${group.map(p => row(p, true)).join('') || ''}${add(true)}${sugg(PACK_GROUP, group, true)}</div>
-    <div class="card"><div class="card-head"><h3>🎒 My list</h3><span class="muted small">${mine.filter(m => m.done).length}/${mine.length} packed</span></div>
-      <p class="muted small" style="margin:-6px 0 8px">Just for you. Others won't see it in their list.</p>
-      ${mine.map(p => row(p, false)).join('')}${add(false)}${sugg(PACK_ME, mine, false)}</div>
+  return head('Packing', 'Shared items get claimed once. Your own list is just for you.') + `<div class="grid2">
+    <section class="panel"><div class="panel-head"><h3>Shared</h3><span class="aside">${claimed} of ${group.length} claimed</span></div>
+      ${group.map(p => row(p, true)).join('') || `<p class="empty-row">Things only one person needs to bring.</p>`}${add(true)}${sugg(PACK_GROUP, group, true)}</section>
+    <section class="panel"><div class="panel-head"><h3>Your list</h3><span class="aside">${mine.filter(m => m.done).length} of ${mine.length} packed</span></div>
+      ${mine.map(p => row(p, false)).join('') || `<p class="empty-row">Nothing yet.</p>`}${add(false)}${sugg(PACK_ME, mine, false)}</section>
   </div>`;
 }
 
 // ----- money -----
-function splitShares(e, memberIds) {
-  const ids = (e.split || []).filter(id => memberIds.has(id));
-  if (!ids.length) return {};
-  const base = Math.floor(e.amount / ids.length); let rem = e.amount - base * ids.length;
-  const out = {}; ids.forEach(id => { out[id] = base + (rem-- > 0 ? 1 : 0); }); return out;
+function splitShares(e, ids) {
+  const s = (e.split || []).filter(id => ids.has(id)); if (!s.length) return {};
+  const base = Math.floor(e.amount / s.length); let rem = e.amount - base * s.length; const out = {};
+  s.forEach(id => { out[id] = base + (rem-- > 0 ? 1 : 0); }); return out;
 }
 function balances(X) {
   const ids = new Set(X.members.map(m => m.id)); const bal = Object.fromEntries(X.members.map(m => [m.id, 0]));
-  let spent = 0; const myShare = { v: 0 };
+  let spent = 0, myShare = 0;
   X.expenses.forEach(e => {
     if (!ids.has(e.paidBy) || !(e.amount > 0)) return;
     const sh = splitShares(e, ids); if (!Object.keys(sh).length) return;
     bal[e.paidBy] += e.amount;
-    for (const [id, v] of Object.entries(sh)) { bal[id] -= v; if (!e.settle && id === S.me) myShare.v += v; }
+    for (const [id, v] of Object.entries(sh)) { bal[id] -= v; if (!e.settle && id === S.me) myShare += v; }
     if (!e.settle) spent += e.amount;
   });
-  return { bal, spent, myShare: myShare.v };
+  return { bal, spent, myShare };
 }
 function transfers(bal) {
   const deb = Object.entries(bal).filter(([, v]) => v < 0).map(([id, v]) => ({ id, v: -v })).sort((a, b) => b.v - a.v);
   const cre = Object.entries(bal).filter(([, v]) => v > 0).map(([id, v]) => ({ id, v })).sort((a, b) => b.v - a.v);
   const out = []; let i = 0, j = 0;
   while (i < deb.length && j < cre.length) {
-    const amt = Math.min(deb[i].v, cre[j].v);
-    if (amt > 0) out.push({ from: deb[i].id, to: cre[j].id, amount: amt });
-    deb[i].v -= amt; cre[j].v -= amt;
-    if (deb[i].v === 0) i++; if (cre[j].v === 0) j++;
+    const amt = Math.min(deb[i].v, cre[j].v); if (amt > 0) out.push({ from: deb[i].id, to: cre[j].id, amount: amt });
+    deb[i].v -= amt; cre[j].v -= amt; if (deb[i].v === 0) i++; if (cre[j].v === 0) j++;
   }
   return out;
 }
 function moneyPanel(X) {
-  const c = cur(); const { bal, spent, myShare } = balances(X); const tr = transfers(bal);
-  const myBal = bal[S.me] || 0;
+  const c = cur(); const { bal, spent, myShare } = balances(X); const tr = transfers(bal); const myBal = bal[S.me] || 0;
   const exps = [...X.expenses].sort((a, b) => String(b._c).localeCompare(String(a._c)));
-  const allIds = X.members.map(m => m.id);
-  const sel = S.drafts['exp:split'] || allIds;
-  const form = S.readonly ? '' : (S.open === 'exp' ? `
-    <form class="card" data-form="expense">
-      <h3 style="margin-bottom:12px">Add a cost</h3>
+  const allIds = X.members.map(m => m.id); const sel = S.drafts['exp:split'] || allIds;
+  const form = S.readonly || S.open !== 'exp' ? '' : `
+    <form class="form-panel" data-form="expense">
+      <h3>Add a cost</h3>
       <div class="row stack">
-        <label class="field" style="flex:2"><span>What for?</span><input class="input" name="title" maxlength="80" placeholder="Airbnb, Dinner, Taxi…" required data-draft="exp:title" data-autofocus></label>
+        <label class="field" style="flex:2"><span>What for</span><input class="input" name="title" maxlength="80" placeholder="Airbnb, dinner, taxi" required data-draft="exp:title" data-autofocus></label>
         <label class="field"><span>Amount (${esc(c)})</span><input class="input" name="amount" inputmode="decimal" placeholder="0.00" required data-draft="exp:amount"></label>
       </div>
-      <label class="field"><span>Paid by</span><select class="input" name="paidBy" data-draft="exp:paidBy">${X.members.map(m => `<option value="${esc(m.id)}" ${m.id === S.me ? 'selected' : ''}>${esc(m.id === S.me ? m.name + ' (you)' : m.name)}</option>`).join('')}</select></label>
-      <div class="field"><span>Split between <button type="button" class="addlink small" data-act="split-all" style="padding:0 0 0 6px">${sel.length === allIds.length ? 'none' : 'everyone'}</button></span>
+      <label class="field"><span>Paid by</span><select class="input" name="paidBy" data-draft="exp:paidBy">${X.members.map(m => `<option value="${esc(m.id)}" ${m.id === (S.drafts['exp:paidBy'] || S.me) ? 'selected' : ''}>${esc(m.id === S.me ? m.name + ' (you)' : m.name)}</option>`).join('')}</select></label>
+      <div class="field"><span>Split between · <button type="button" class="link-btn" data-act="split-all">${sel.length === allIds.length ? 'Clear' : 'Everyone'}</button></span>
         <div class="chips">${X.members.map(m => `<span class="chip ${sel.includes(m.id) ? 'on' : ''}" data-act="split-toggle" data-id="${esc(m.id)}">${esc(m.name)}</span>`).join('')}</div></div>
-      <div style="display:flex;gap:10px"><button class="btn btn-primary">Add cost</button><button type="button" class="btn btn-ghost" data-act="close">Cancel</button></div>
-    </form>` : `<button class="btn btn-primary" data-act="open" data-key="exp" style="margin-bottom:18px">＋ Add a cost</button>`);
-  return `
-  <div class="money-top">
-    <div class="stat"><div class="k">Trip total</div><div class="v">${money(spent, c)}</div></div>
-    <div class="stat"><div class="k">Your share</div><div class="v">${money(myShare, c)}</div></div>
-    <div class="stat"><div class="k">${myBal >= 0 ? "You're owed" : 'You owe'}</div><div class="v ${myBal > 0 ? 'pos' : myBal < 0 ? 'neg' : ''}">${money(Math.abs(myBal), c)}</div></div>
+      <div class="acts"><button type="button" class="btn btn-quiet" data-act="close">Cancel</button><button class="btn btn-primary">Add cost</button></div>
+    </form>`;
+  const acts = S.readonly ? '' : `<button class="btn btn-primary btn-sm" data-act="open" data-key="exp">${ic('plus', 'sm')}Add cost</button>`;
+  const who = id => esc(id === S.me ? 'You' : (X.mm[id] || {}).name || 'Someone');
+  return head('Costs', `All amounts in ${esc(c)}`, acts) + form + `
+  <div class="stats">
+    <div><div class="k">Trip total</div><div class="v">${money(spent, c)}</div></div>
+    <div><div class="k">Your share</div><div class="v">${money(myShare, c)}</div></div>
+    <div><div class="k">${myBal >= 0 ? 'You’re owed' : 'You owe'}</div><div class="v ${myBal > 0 ? 'pos' : myBal < 0 ? 'neg' : ''}">${money(Math.abs(myBal), c)}</div></div>
   </div>
-  ${form}
   <div class="grid2">
-    <div>
-      <div class="card"><div class="card-head"><h3>🤝 Settle up</h3></div>
-        ${tr.length ? tr.map(t => `<div class="transfer">${av(X.mm[t.from], 30)}<b>${esc(nameOf(t.from, X.mm))}</b><span class="arrow">pays</span>${av(X.mm[t.to], 30)}<b>${esc(t.to === S.me ? 'you' : (X.mm[t.to] || {}).name)}</b><span class="amt" style="margin-left:auto">${money(t.amount, c)}</span>${S.readonly ? '' : `<button class="btn btn-dark btn-sm" data-act="settle" data-from="${esc(t.from)}" data-to="${esc(t.to)}" data-amt="${t.amount}">Mark paid</button>`}</div>`).join('') + `<button class="addlink small" data-act="copy-settle" style="margin-top:8px">📋 Copy for the group chat</button>`
-          : `<p class="muted" style="margin:0">${X.expenses.length ? 'All square! 🎉 Nobody owes anything.' : 'Add costs as you go and Tripkit works out the fewest payments to settle up.'}</p>`}
-      </div>
-      <div class="card"><div class="card-head"><h3>Balances</h3></div>
-        ${X.members.map(m => { const v = bal[m.id] || 0; return `<div class="item">${av(m, 30)}<div class="grow"><div class="title">${esc(m.name)}${m.id === S.me ? ' <span class="muted small">(you)</span>' : ''}</div></div><span class="amt ${v > 0 ? 'pos' : v < 0 ? 'neg' : 'muted'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v), c)}</span></div>`; }).join('')}
-      </div>
+    <div style="display:grid;gap:16px">
+      <section class="panel"><div class="panel-head"><h3>Settle up</h3>${tr.length ? `<button class="btn btn-quiet btn-sm" data-act="copy-settle">${ic('copy', 'sm')}Copy</button>` : ''}</div>
+        ${tr.length ? tr.map(t => `<div class="rowi">${av(X.mm[t.from], 26)}<div class="grow"><div class="t">${who(t.from)} → ${who(t.to)}</div><div class="s">${money(t.amount, c)}</div></div>${S.readonly ? '' : `<button class="btn btn-ghost btn-sm" data-act="settle" data-from="${esc(t.from)}" data-to="${esc(t.to)}" data-amt="${t.amount}">Mark paid</button>`}</div>`).join('')
+          : `<p class="empty-row">${X.expenses.length ? 'All settled. Nobody owes anything.' : 'Add costs as you go. Tripkit works out the fewest payments to settle up.'}</p>`}
+      </section>
+      <section class="panel"><div class="panel-head"><h3>Balances</h3></div>
+        ${X.members.map(m => { const v = bal[m.id] || 0; return `<div class="rowi">${av(m, 26)}<div class="grow"><div class="t">${esc(m.name)}${m.id === S.me ? ' <span class="faint">(you)</span>' : ''}</div></div><span class="amt ${v > 0 ? 'pos' : v < 0 ? 'neg' : 'faint'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v), c)}</span></div>`; }).join('')}
+      </section>
     </div>
-    <div class="card"><div class="card-head"><h3>🧾 All costs</h3><span class="muted small">${exps.length}</span></div>
+    <section class="panel"><div class="panel-head"><h3>All costs</h3><span class="aside">${exps.length}</span></div>
       ${exps.map(e => e.settle
-        ? `<div class="item">${av(X.mm[e.paidBy], 30)}<div class="grow"><div class="title">💸 ${esc(nameOf(e.paidBy, X.mm))} paid ${esc(nameOf((e.split || [])[0], X.mm).replace(/^You$/, 'you'))} back</div><div class="sub">Settlement</div></div><span class="amt pos">${money(e.amount, c)}</span>${S.readonly ? '' : `<button class="icon-btn" data-act="del" data-id="${esc(e.id)}" title="Undo">✕</button>`}</div>`
-        : `<div class="item">${av(X.mm[e.paidBy], 30)}<div class="grow"><div class="title">${esc(e.title)}</div><div class="sub">${esc(nameOf(e.paidBy, X.mm))} paid · split ${(e.split || []).length === X.members.length ? 'between everyone' : (e.split || []).length + ' ways'}</div></div><span class="amt">${money(e.amount, c)}</span>${S.readonly ? '' : `<button class="icon-btn" data-act="del" data-id="${esc(e.id)}" title="Remove">✕</button>`}</div>`
-      ).join('') || `<p class="muted small" style="margin:0">No costs yet.</p>`}
-    </div>
+        ? `<div class="rowi">${av(X.mm[e.paidBy], 26)}<div class="grow"><div class="t">${who(e.paidBy)} paid ${who((e.split || [])[0]).replace(/^You$/, 'you')}</div><div class="s">Settlement</div></div><span class="amt faint">${money(e.amount, c)}</span>${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(e.id)}" aria-label="Undo">${ic('x', 'sm')}</button>`}</div>`
+        : `<div class="rowi">${av(X.mm[e.paidBy], 26)}<div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${who(e.paidBy)} paid · ${(e.split || []).length === X.members.length ? 'split with everyone' : `split ${(e.split || []).length} ways`}</div></div><span class="amt">${money(e.amount, c)}</span>${S.readonly ? '' : `<button class="icon-btn rm" data-act="del" data-id="${esc(e.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`
+      ).join('') || `<p class="empty-row">No costs yet.</p>`}
+    </section>
   </div>`;
 }
 
 // ----- people -----
 function peoplePanel(X) {
   const { bal } = balances(X); const c = cur();
-  return `<div class="grid2"><div class="card">
-    <div class="card-head"><h3>👥 Who's coming</h3><span class="muted small">${X.members.length}</span></div>
-    ${X.members.map(m => `<div class="item">${av(m, 38)}<div class="grow"><div class="title">${esc(m.name)}${m.id === S.me ? ' <span class="muted small">(you)</span>' : ''}</div><div class="sub">${(bal[m.id] || 0) > 0 ? 'is owed ' + money(bal[m.id], c) : (bal[m.id] || 0) < 0 ? 'owes ' + money(-bal[m.id], c) : 'all square'}</div></div>
-      ${S.readonly ? '' : `<button class="icon-btn" data-act="rename" data-id="${esc(m.id)}" title="Rename">✏️</button><button class="icon-btn" data-act="del-member" data-id="${esc(m.id)}" title="Remove">✕</button>`}</div>`).join('')}
-    ${S.readonly ? '' : `<form class="inline-add" data-form="member"><input class="input" name="name" maxlength="40" placeholder="Add someone…" required data-draft="member" style="flex:1"><button class="btn btn-dark btn-sm">Add</button></form>`}
-  </div>
-  <div class="card" style="background:var(--ink);color:#fff">
-    <h3 style="color:#fff">Get everyone in</h3>
-    <p style="color:#c9ccd4">Send the trip link to your group chat. Everyone taps it, picks their name and they're in. No account needed.</p>
-    <button class="btn btn-primary" data-act="share">🔗 Share invite link</button>
-  </div></div>`;
+  const acts = `<button class="btn btn-primary btn-sm" data-act="share">${ic('link', 'sm')}Invite</button>`;
+  return head('People', `${X.members.length} going`, acts) + `<section class="panel">
+    ${X.members.map(m => { const v = bal[m.id] || 0; return `<div class="rowi">${av(m, 32)}<div class="grow"><div class="t">${esc(m.name)}${m.id === S.me ? ' <span class="faint">(you)</span>' : ''}</div><div class="s">${v > 0 ? 'Is owed ' + money(v, c) : v < 0 ? 'Owes ' + money(-v, c) : 'All square'}</div></div>
+      ${S.readonly ? '' : `<button class="icon-btn rm" data-act="rename" data-id="${esc(m.id)}" aria-label="Rename">${ic('edit', 'sm')}</button><button class="icon-btn rm" data-act="del-member" data-id="${esc(m.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`; }).join('')}
+    ${S.readonly ? '' : `<form class="inline-add" data-form="member"><input class="input" name="name" maxlength="40" placeholder="Add someone by name" required data-draft="member" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`}
+  </section>
+  <p class="faint" style="font-size:13px">Anyone with the trip link can join and pick their name. No account needed.</p>`;
 }
 
 // ---------- modals ----------
 function closeModal() { $('#modal-root').innerHTML = ''; }
 function modal(html, onMount) {
-  $('#modal-root').innerHTML = `<div class="overlay" data-overlay><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $('#modal-root').innerHTML = `<div class="overlay"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   const ov = $('#modal-root .overlay');
   ov.addEventListener('click', e => { if (e.target === ov && !ov.dataset.locked) closeModal(); });
   onMount && onMount($('#modal-root .modal'), ov);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const ov = $('#modal-root .overlay'); if (ov && !ov.dataset.locked) closeModal(); } });
-
 function whoModal() {
   const X = D();
-  modal(`<h2>Who are you? 👋</h2><p class="muted" style="margin:0">Pick your name for <b>${esc(S.trip.title)}</b>. This is remembered on this device.</p>
-    <div class="who-list">${X.members.map(m => `<button class="who" data-who="${esc(m.id)}">${av(m, 36)} ${esc(m.name)}</button>`).join('')}</div>
-    <form id="who-new" class="row" autocomplete="off"><input class="input" name="name" maxlength="40" placeholder="${X.members.length ? "I'm not listed: my name is…" : 'Your name'}" required><button class="btn btn-primary">Join</button></form>`,
+  modal(`<h2>Who are you?</h2><p class="lead">Pick your name for ${esc(S.trip.title)}. This device will remember it.</p>
+    ${X.members.length ? `<div class="who-list">${X.members.map(m => `<button class="who" data-who="${esc(m.id)}">${av(m, 30)}${esc(m.name)}</button>`).join('')}</div>` : '<div style="height:16px"></div>'}
+    <form id="who-new" class="row" autocomplete="off"><input class="input" name="name" maxlength="40" placeholder="${X.members.length ? 'Not listed? Your name' : 'Your name'}" required><button class="btn btn-primary" style="flex:none">Join</button></form>`,
   (m, ov) => {
     if (!S.me || !X.members.some(x => x.id === S.me)) ov.dataset.locked = '1';
-    m.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; S.me = b.dataset.who; LS.set(meKey(S.id), S.me); closeModal(); render(); toast(`Hi ${X.mm[S.me].name}!`); });
+    m.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; S.me = b.dataset.who; LS.set(meKey(S.id), S.me); closeModal(); render(); });
     $('#who-new', m).onsubmit = async e => {
       e.preventDefault(); const name = e.target.name.value.trim(); if (!name) return;
       const id = uid('m'); S.me = id; LS.set(meKey(S.id), id); closeModal();
-      await put('member', id, { name, color: COLORS[X.members.length % COLORS.length] }); toast(`Welcome, ${name}!`);
+      await put('member', id, { name, color: AV_COLORS[X.members.length % AV_COLORS.length] });
     };
   });
 }
 function tripUrl() { return location.origin + location.pathname + (S.readonly ? '#/demo' : '#/t/' + S.id); }
 function shareModal(fresh) {
-  const url = tripUrl(); const text = `Join "${S.trip.title}" on Tripkit. The plan, polls and who owes what are all here 👉 ${url}`;
-  modal(`<h2>${fresh ? 'Your trip is ready! 🎉' : 'Invite the group'}</h2>
-    <p class="muted" style="margin:0">${fresh ? 'Now send this link to the group chat. Anyone with it can view and edit the trip.' : 'Anyone with this link can view and edit the trip.'}</p>
-    <div class="share-link"><input class="input" readonly value="${esc(url)}" id="share-url"><button class="btn btn-dark" data-copy>Copy</button></div>
-    <div style="display:grid;gap:10px">
-      <a class="btn btn-primary" style="background:#25D366;box-shadow:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Send on WhatsApp</a>
-      ${navigator.share ? `<button class="btn btn-ghost" data-native>More sharing options…</button>` : ''}
-    </div>
-    <div class="acts"><button class="btn btn-ghost btn-sm" data-close>Done</button></div>`,
+  const url = tripUrl(); const text = `${S.trip.title}: the plan, polls and costs are all here ${url}`;
+  modal(`<h2>${fresh ? 'Your trip is ready' : 'Invite people'}</h2>
+    <p class="lead">${fresh ? 'Send this link to the group chat. ' : ''}Anyone with the link can view and edit the trip.</p>
+    <div class="share-link"><input class="input" readonly value="${esc(url)}" id="share-url"><button class="btn btn-primary" data-copy style="flex:none">${ic('copy', 'sm')}Copy</button></div>
+    <div class="row"><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>${navigator.share ? `<button class="btn btn-ghost" data-native>More options</button>` : ''}</div>
+    <div class="acts"><button class="btn btn-quiet" data-close>Done</button></div>`,
   m => {
     $('[data-copy]', m).onclick = () => copy(url);
     $('#share-url', m).onclick = e => e.target.select();
     $('[data-close]', m).onclick = closeModal;
-    const n = $('[data-native]', m); if (n) n.onclick = () => navigator.share({ title: S.trip.title, text: `Join "${S.trip.title}" on Tripkit`, url }).catch(() => {});
+    const n = $('[data-native]', m); if (n) n.onclick = () => navigator.share({ title: S.trip.title, url }).catch(() => {});
   });
 }
 function editTripModal() {
   if (!guard()) return;
-  const d = tripData(); let emoji = d.emoji || '🧳'; let theme = d.theme ?? 0;
+  const d = tripData(); let theme = d.theme ?? 0;
   modal(`<h2>Edit trip</h2>
-    <form id="edit-form" autocomplete="off" style="margin-top:14px">
+    <form id="edit-form" autocomplete="off" style="margin-top:16px">
       <label class="field"><span>Name</span><input class="input" name="title" maxlength="80" required value="${esc(S.trip.title)}"></label>
-      <div class="field"><span>Icon</span><div class="emoji-pick" id="ep">${EMOJIS.map(e => `<button type="button" data-emoji="${e}" class="${e === emoji ? 'on' : ''}">${e}</button>`).join('')}</div></div>
-      <div class="field"><span>Colour</span><div class="emoji-pick" id="tp">${GRADS.map((g, i) => `<button type="button" data-theme="${i}" class="${i === theme ? 'on' : ''}" style="background:${g}"></button>`).join('')}</div></div>
-      <label class="field"><span>Where</span><input class="input" name="destination" maxlength="80" value="${esc(d.destination || '')}"></label>
+      <label class="field"><span>Destination</span><input class="input" name="destination" maxlength="80" value="${esc(d.destination || '')}"></label>
       <div class="row"><label class="field"><span>From</span><input class="input" type="date" name="start" value="${esc(d.start || '')}"></label><label class="field"><span>To</span><input class="input" type="date" name="end" value="${esc(d.end || '')}"></label></div>
-      <label class="field"><span>Currency</span><select class="input" name="currency">${CURRENCIES.map(c => `<option ${c === (d.currency || 'GBP') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-      <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Save</button></div>
+      <div class="row">
+        <label class="field"><span>Currency</span><select class="input" name="currency">${CURRENCIES.map(c => `<option ${c === (d.currency || 'GBP') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <div class="field"><span>Colour</span><div class="swatches" id="tp">${COVERS.map((c, i) => `<button type="button" data-theme="${i}" class="${i === theme ? 'on' : ''}" style="background:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}</div></div>
+      </div>
+      <div class="acts"><button type="button" class="btn btn-quiet" data-close>Cancel</button><button class="btn btn-primary">Save</button></div>
     </form>`,
   m => {
     $('[data-close]', m).onclick = closeModal;
-    $('#ep', m).onclick = e => { const b = e.target.closest('[data-emoji]'); if (!b) return; emoji = b.dataset.emoji; [...$('#ep', m).children].forEach(x => x.classList.toggle('on', x === b)); };
     $('#tp', m).onclick = e => { const b = e.target.closest('[data-theme]'); if (!b) return; theme = +b.dataset.theme; [...$('#tp', m).children].forEach(x => x.classList.toggle('on', x === b)); };
     const f = $('#edit-form', m);
     f.start.addEventListener('change', () => { if (!f.end.value || f.end.value < f.start.value) f.end.value = f.start.value; });
     f.onsubmit = async e => {
       e.preventDefault(); const v = Object.fromEntries(new FormData(f));
       if (v.start && v.end && v.end < v.start) { toast('The end date is before the start date'); return; }
-      const data = { ...d, destination: v.destination.trim(), start: v.start, end: v.end || v.start, currency: v.currency, emoji, theme };
+      const data = { ...d, destination: v.destination.trim(), start: v.start, end: v.end || v.start, currency: v.currency, theme };
       S.trip.title = v.title.trim() || S.trip.title; S.trip.data = data; closeModal(); render(); S.pending++;
       try { await rpc('update_trip', { p_id: S.id, p_title: S.trip.title, p_data: data }); toast('Saved'); } catch (err) { toast(err.message); }
       finally { S.pending--; } refresh(true);
@@ -609,43 +645,40 @@ function editTripModal() {
 }
 function renameModal(id) {
   const m0 = D().mm[id]; if (!m0) return;
-  modal(`<h2>Rename</h2><form id="rn" class="row" style="margin-top:14px"><input class="input" name="name" maxlength="40" required value="${esc(m0.name)}"><button class="btn btn-primary">Save</button></form>`,
+  modal(`<h2>Rename</h2><form id="rn" class="row" style="margin-top:16px"><input class="input" name="name" maxlength="40" required value="${esc(m0.name)}"><button class="btn btn-primary" style="flex:none">Save</button></form>`,
     m => { const f = $('#rn', m); f.name.select(); f.onsubmit = e => { e.preventDefault(); const name = f.name.value.trim(); if (name) { closeModal(); put('member', id, { ...strip(m0), name }); } }; });
 }
-const strip = o => { const { id, _c, ...rest } = o; return rest; };
 
 // ---------- exports ----------
 function planText() {
   const d = tripData(), X = D(); const days = daysBetween(d.start, d.end);
   const sortT = (a, b) => (a.time || '99').localeCompare(b.time || '99');
-  let s = `${d.emoji || '🧳'} ${S.trip.title}${d.destination ? ' · ' + d.destination : ''}\n`;
-  days.forEach(day => { const acts = X.activities.filter(a => a.day === day).sort(sortT); if (!acts.length) return; s += `\n*${fmtDay(day, { weekday:'long', day:'numeric', month:'short' })}*\n` + acts.map(a => `${a.time ? a.time + ' ' : '• '}${a.title}${a.place ? ' @ ' + a.place : ''}`).join('\n') + '\n'; });
-  const ideas = X.activities.filter(a => !a.day || !days.includes(a.day)); if (ideas.length) s += `\n*Ideas*\n` + ideas.map(a => `• ${a.title}`).join('\n') + '\n';
-  return s + `\nFull plan 👉 ${tripUrl()}`;
+  let s = `${S.trip.title}${d.destination ? ' · ' + d.destination : ''}\n`;
+  days.forEach(day => { const acts = X.activities.filter(a => a.day === day).sort(sortT); if (!acts.length) return; s += `\n*${fmtDay(day, { weekday:'long', day:'numeric', month:'short' })}*\n` + acts.map(a => `${a.time ? a.time + '  ' : '- '}${a.title}${a.place ? ' (' + a.place + ')' : ''}`).join('\n') + '\n'; });
+  const ideas = X.activities.filter(a => !a.day || !days.includes(a.day)); if (ideas.length) s += `\n*Ideas*\n` + ideas.map(a => `- ${a.title}`).join('\n') + '\n';
+  return s + `\nFull plan: ${tripUrl()}`;
 }
 function settleText() {
   const X = D(); const { bal } = balances(X); const c = cur();
-  return `💸 Settling up for ${S.trip.title}\n\n` + transfers(bal).map(t => `${(X.mm[t.from] || {}).name} → ${(X.mm[t.to] || {}).name}: ${money(t.amount, c)}`).join('\n') + `\n\nDetails 👉 ${tripUrl()}`;
+  return `Settling up for ${S.trip.title}\n\n` + transfers(bal).map(t => `${(X.mm[t.from] || {}).name} pays ${(X.mm[t.to] || {}).name} ${money(t.amount, c)}`).join('\n') + `\n\nDetails: ${tripUrl()}`;
 }
 function downloadIcs() {
   const X = D(); const d = tripData();
   const escI = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tripkit//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:' + escI(S.trip.title)];
+  let n = 0;
   X.activities.filter(a => parseDay(a.day)).forEach(a => {
-    const ymd = a.day.replace(/-/g, '');
+    n++; const ymd = a.day.replace(/-/g, '');
     lines.push('BEGIN:VEVENT', 'UID:' + a.id + '@tripkit', 'DTSTAMP:' + stamp);
     if (a.time && /^\d{2}:\d{2}$/.test(a.time)) {
-      const [h, mi] = a.time.split(':').map(Number); const end = new Date(2000, 0, 1, h + 1, mi);
-      lines.push('DTSTART:' + ymd + 'T' + a.time.replace(':', '') + '00', 'DTEND:' + (h + 1 >= 24 ? ymd + 'T235900' : ymd + 'T' + pad(end.getHours()) + pad(end.getMinutes()) + '00'));
-    } else {
-      const nx = parseDay(a.day); nx.setDate(nx.getDate() + 1);
-      lines.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + isoDay(nx).replace(/-/g, ''));
-    }
+      const [h, mi] = a.time.split(':').map(Number);
+      lines.push('DTSTART:' + ymd + 'T' + a.time.replace(':', '') + '00', 'DTEND:' + (h + 1 >= 24 ? ymd + 'T235900' : ymd + 'T' + pad(h + 1) + pad(mi) + '00'));
+    } else { const nx = parseDay(a.day); nx.setDate(nx.getDate() + 1); lines.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + isoDay(nx).replace(/-/g, '')); }
     lines.push('SUMMARY:' + escI(a.title), 'LOCATION:' + escI([a.place, d.destination].filter(Boolean).join(', ')), 'DESCRIPTION:' + escI((a.link ? a.link + '\n' : '') + 'Trip plan: ' + tripUrl()), 'END:VEVENT');
   });
   lines.push('END:VCALENDAR');
-  if (lines.length < 7) { toast('Add plans to specific days first'); return; }
+  if (!n) { toast('Add plans to specific days first'); return; }
   const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (S.trip.title.replace(/[^\w\- ]+/g, '').trim() || 'trip') + '.ics';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -654,14 +687,17 @@ function downloadIcs() {
 // ---------- events ----------
 const tripEl = $('#trip');
 tripEl.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.draft; if (k) S.drafts[k] = e.target.value; });
+tripEl.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.draft; if (k) S.drafts[k] = e.target.value; });
 tripEl.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act, X = D();
   switch (act) {
     case 'share': return shareModal(false);
+    case 'install': return install();
     case 'edit-trip': return editTripModal();
     case 'switch': return whoModal();
-    case 'open': if (!guard()) return; S.open = el.dataset.key; return render();
+    case 'open': if (!guard()) return; S.open = el.dataset.key; render(); return window.scrollTo({ top: 0, behavior: 'smooth' });
+    case 'add-act': if (!guard()) return; S.open = 'act'; S.drafts['act:day'] = el.dataset.day || ''; render(); return window.scrollTo({ top: 0, behavior: 'smooth' });
     case 'close': S.open = null; return render();
     case 'del': return del(el.dataset.id);
     case 'ics': return downloadIcs();
@@ -672,22 +708,19 @@ tripEl.addEventListener('click', e => {
     case 'vote': {
       if (!guard()) return; if (!S.me) return whoModal();
       const pid = el.dataset.poll, opt = el.dataset.opt, vid = 'v_' + pid + '_' + S.me;
-      const cur = X.votes.find(v => v.id === vid);
-      if (cur && cur.choice === opt) return del(vid);
+      const prev = X.votes.find(v => v.id === vid);
+      if (prev && prev.choice === opt) return del(vid);
       return put('vote', vid, { poll: pid, member: S.me, choice: opt });
     }
     case 'pack-done': { const p = X.packs.find(x => x.id === el.dataset.id); if (p) put('pack', p.id, { ...strip(p), done: !p.done }); return; }
     case 'claim': {
       const p = X.packs.find(x => x.id === el.dataset.id); if (!p) return;
-      if (p.who && p.who !== S.me) { if (!confirm(`${(X.mm[p.who] || {}).name || 'Someone'} is bringing this. Take it over?`)) return; }
+      if (p.who && p.who !== S.me && !confirm(`${(X.mm[p.who] || {}).name || 'Someone'} is bringing this. Take it over?`)) return;
       return put('pack', p.id, { ...strip(p), who: p.who === S.me ? null : S.me });
     }
     case 'pack-sugg': { const shared = el.dataset.shared === '1'; return put('pack', uid('p'), { text: el.dataset.text, shared, owner: shared ? null : S.me, who: null, done: false }); }
-    case 'split-toggle': {
-      const all = X.members.map(m => m.id); const cur = S.drafts['exp:split'] || all;
-      S.drafts['exp:split'] = cur.includes(el.dataset.id) ? cur.filter(i => i !== el.dataset.id) : [...cur, el.dataset.id]; return render();
-    }
-    case 'split-all': { const all = X.members.map(m => m.id); const cur = S.drafts['exp:split'] || all; S.drafts['exp:split'] = cur.length === all.length ? [] : all; return render(); }
+    case 'split-toggle': { const all = X.members.map(m => m.id); const c0 = S.drafts['exp:split'] || all; S.drafts['exp:split'] = c0.includes(el.dataset.id) ? c0.filter(i => i !== el.dataset.id) : [...c0, el.dataset.id]; return render(); }
+    case 'split-all': { const all = X.members.map(m => m.id); const c0 = S.drafts['exp:split'] || all; S.drafts['exp:split'] = c0.length === all.length ? [] : all; return render(); }
     case 'settle': {
       const amt = +el.dataset.amt; const from = X.mm[el.dataset.from], to = X.mm[el.dataset.to];
       if (!confirm(`Mark that ${from.name} paid ${to.name} ${money(amt, cur())}?`)) return;
@@ -705,16 +738,18 @@ tripEl.addEventListener('click', e => {
 tripEl.addEventListener('submit', e => {
   const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
   if (!guard()) return;
-  const kind = f.dataset.form; const v = Object.fromEntries(new FormData(f)); const clear = pre => Object.keys(S.drafts).forEach(k => { if (k.startsWith(pre)) delete S.drafts[k]; });
+  const kind = f.dataset.form; const v = Object.fromEntries(new FormData(f));
+  const clear = pre => Object.keys(S.drafts).forEach(k => { if (k.startsWith(pre)) delete S.drafts[k]; });
   if (kind === 'activity') {
     const title = (v.title || '').trim(); if (!title) return;
     let link = (v.link || '').trim(); if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
-    const key = S.open; clear(key + ':');
-    put('activity', uid('a'), { day: f.dataset.day || '', time: v.time || '', title, place: (v.place || '').trim(), link, by: S.me });
-    setTimeout(() => { const t = $(`#trip form[data-form="activity"] [name="title"]`); t && t.focus(); }, 30);
+    const day = v.day || '';
+    clear('act:'); S.drafts['act:day'] = day; S.open = null;
+    put('activity', uid('a'), { day, time: v.time || '', title, place: (v.place || '').trim(), link, by: S.me });
+    toast('Added to the plan');
   } else if (kind === 'poll') {
     const q = (v.q || '').trim(); const opts = Object.keys(v).filter(k => /^o\d+$/.test(k)).map(k => v[k].trim()).filter(Boolean);
-    if (!q || opts.length < 2) { toast('Add a question and at least 2 options'); return; }
+    if (!q || opts.length < 2) { toast('Add a question and at least two options'); return; }
     clear('poll:'); S.open = null;
     put('poll', uid('q'), { q, options: opts.map((t, i) => ({ id: 'o' + i, text: t })), by: S.me });
   } else if (kind === 'pack') {
@@ -731,10 +766,9 @@ tripEl.addEventListener('submit', e => {
     toast('Cost added');
   } else if (kind === 'member') {
     const name = (v.name || '').trim(); if (!name) return; const X = D(); clear('member');
-    put('member', uid('m'), { name, color: COLORS[X.members.length % COLORS.length] });
+    put('member', uid('m'), { name, color: AV_COLORS[X.members.length % AV_COLORS.length] });
   }
 });
 
-// demo link + boot
 route();
 })();
