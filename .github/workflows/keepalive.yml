@@ -1,0 +1,18 @@
+# Free Supabase projects pause after 7 days without traffic.
+# This pings the database twice a week so Tripkit never goes to sleep.
+name: Keep backend awake
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Tripkit API
+        run: |
+          curl -fsS -X POST "https://bqdjhmebjinmastmrktq.supabase.co/rest/v1/rpc/get_trip" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxZGpobWViamlubWFzdG1ya3RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDgwODksImV4cCI6MjExMTgyNDA4OX0.adUxLy4ZVbi7wuPCzTyEKFOkIwPI-VbKmBSZGFVSO0M" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxZGpobWViamlubWFzdG1ya3RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDgwODksImV4cCI6MjExMTgyNDA4OX0.adUxLy4ZVbi7wuPCzTyEKFOkIwPI-VbKmBSZGFVSO0M" \
+            -H "Content-Type: application/json" -d '{"p_id":"lisbon-demo"}' -o /dev/null
+          echo "Backend is awake"
