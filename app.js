@@ -200,6 +200,10 @@ function rememberTrip(t) {
   list.unshift({ id: t.id, title: t.title, color: coverColor(t.data || {}), start: (t.data || {}).start || '' });
   LS.set('tk_trips', list.slice(0, 8));
 }
+function forgetTrip(id) {
+  LS.set('tk_trips', LS.get('tk_trips', []).filter(x => x.id !== id));
+  try { localStorage.removeItem(authKey(id)); localStorage.removeItem('tk_cache_' + id); } catch {}
+}
 function cacheTrip(t) { if (t && t.id !== DEMO_ID) LS.set('tk_cache_' + t.id, t); }
 
 // ---------- install (home screen) ----------
@@ -237,7 +241,14 @@ function showLanding() {
   const list = LS.get('tk_trips', []);
   const el = $('#mytrips');
   el.classList.toggle('hidden', !list.length);
-  el.innerHTML = list.length ? `<h4>Your trips</h4>` + list.map(t => `<a href="#/t/${esc(t.id)}"><span><span class="dot" style="background:${esc(t.color || COVERS[0])}"></span>${esc(t.title)}</span><span class="faint">${t.start ? esc(fmtDay(t.start, { day:'numeric', month:'short' })) : ''}</span></a>`).join('') : '';
+  el.innerHTML = list.length ? `<h4>Your trips</h4>` + list.map(t => `<a href="#/t/${esc(t.id)}"><span><span class="dot" style="background:${esc(t.color || COVERS[0])}"></span>${esc(t.title)}</span><span style="display:flex;align-items:center;gap:6px"><span class="faint">${t.start ? esc(fmtDay(t.start, { day:'numeric', month:'short' })) : ''}</span><button class="icon-btn" data-forget="${esc(t.id)}" title="Remove from my trips" aria-label="Remove ${esc(t.title)} from my trips">${ic('x', 'sm')}</button></span></a>`).join('') : '';
+  el.onclick = e => {
+    const b = e.target.closest('[data-forget]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const t = list.find(x => x.id === b.dataset.forget);
+    if (!confirm(`Remove “${t ? t.title : 'this trip'}” from your trips? It stays for everyone else, and you can rejoin with the link and your PIN.`)) return;
+    forgetTrip(b.dataset.forget); showLanding(); toast('Removed from your trips');
+  };
   $('#yr').textContent = new Date().getFullYear();
   window.scrollTo(0, 0);
 }
@@ -376,6 +387,7 @@ function render() {
         <button class="btn btn-primary btn-block" data-act="share">${ic('link', 'sm')}Invite people</button>
         ${showInstall ? `<button class="btn btn-ghost btn-block" data-act="install">${ic('phone', 'sm')}Install on your phone</button>` : ''}
         ${me ? `<div class="whoami">${av(me, 22)}<span>You’re ${esc(me.name)}</span><button class="link-btn" data-act="switch">Switch</button></div>` : S.readonly ? '' : `<div class="whoami">Viewing only · <button class="link-btn" data-act="switch">Pick your name</button></div>`}
+        ${S.readonly ? '' : `<button class="link-btn" style="justify-self:start" data-act="forget">Remove from my trips</button>`}
         ${live}
       </div>
     </aside>
@@ -591,7 +603,8 @@ function peoplePanel(X) {
       ${RO() ? '' : `<button class="icon-btn rm" data-act="rename" data-id="${esc(m.id)}" aria-label="Rename">${ic('edit', 'sm')}</button><button class="icon-btn rm" data-act="del-member" data-id="${esc(m.id)}" aria-label="Remove">${ic('x', 'sm')}</button>`}</div>`; }).join('')}
     ${RO() ? '' : `<form class="inline-add" data-form="member"><input class="input" name="name" maxlength="40" placeholder="Add someone by name" required data-draft="member" style="flex:1"><button class="btn btn-ghost btn-sm" style="height:36px">Add</button></form>`}
   </section>
-  <p class="faint" style="font-size:13px">Anyone with the trip link can join and pick their name. No account needed.</p>`;
+  <p class="faint" style="font-size:13px">Anyone with the trip link can see it. To edit, people pick their name and set a PIN.</p>
+  ${S.readonly ? '' : `<section class="panel" style="margin-top:24px"><div class="rowi"><div class="grow"><div class="t">Remove from my trips</div><div class="s">Hides this trip on this device only. It stays for everyone else, and you can rejoin with the link and your PIN.</div></div><button class="btn btn-ghost btn-sm" data-act="forget">Remove</button></div></section>`}`;
 }
 
 // ---------- modals ----------
@@ -771,6 +784,10 @@ tripEl.addEventListener('click', e => {
       const amt = +el.dataset.amt; const from = X.mm[el.dataset.from], to = X.mm[el.dataset.to];
       if (!confirm(`Mark that ${from.name} paid ${to.name} ${money(amt, cur())}?`)) return;
       return put('expense', uid('e'), { title: 'Settle up', amount: amt, paidBy: el.dataset.from, split: [el.dataset.to], settle: true, by: S.me });
+    }
+    case 'forget': {
+      if (!confirm(`Remove “${S.trip.title}” from your trips? It stays for everyone else, and you can rejoin with the link and your PIN.`)) return;
+      const id = S.id; forgetTrip(id); leaveTrip(); location.hash = '#/'; toast('Removed from your trips'); return;
     }
     case 'rename': return renameModal(el.dataset.id);
     case 'reset-pin': {
